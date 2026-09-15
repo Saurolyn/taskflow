@@ -1,0 +1,1699 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskFlow Pro - RPG Habit Tracker & Streak System</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Canvas Confetti Library -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Press+Start+2P&family=MedievalSharp&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        mono: ['Fira Code', 'monospace'],
+                        arcade: ['"Press Start 2P"', 'cursive'],
+                        rpg: ['MedievalSharp', 'cursive']
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            400: '#818cf8',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* BASE THEME STYLES & TRANSITIONS */
+        :root {
+            --bg-primary: #090d16;
+            --bg-secondary: #0f172a;
+            --bg-card: rgba(15, 23, 42, 0.7);
+            --border-color: rgba(30, 41, 59, 0.8);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent-color: #6366f1;
+            --font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        /* THEME 1: OBSIDIAN NIGHT */
+        .theme-obsidian {
+            --bg-primary: #030712;
+            --bg-secondary: #0b0f19;
+            --bg-card: rgba(17, 24, 39, 0.8);
+            --border-color: rgba(31, 41, 55, 0.9);
+            --text-main: #f9fafb;
+            --text-muted: #6b7280;
+            --accent-color: #3b82f6;
+        }
+
+        /* THEME 2: NEON CYBERPUNK */
+        .theme-cyberpunk {
+            --bg-primary: #050515;
+            --bg-secondary: #0d0b26;
+            --bg-card: rgba(20, 15, 45, 0.85);
+            --border-color: rgba(236, 72, 153, 0.4);
+            --text-main: #00f0ff;
+            --text-muted: #ff007f;
+            --accent-color: #ec4899;
+        }
+
+        /* THEME 3: PARCHMENT RPG */
+        .theme-parchment {
+            --bg-primary: #1c1917;
+            --bg-secondary: #292524;
+            --bg-card: rgba(44, 36, 32, 0.85);
+            --border-color: rgba(217, 119, 6, 0.4);
+            --text-main: #fef3c7;
+            --text-muted: #d97706;
+            --accent-color: #f59e0b;
+            --font-family: 'MedievalSharp', cursive;
+        }
+
+        /* THEME 4: RETRO CHIPTUNE */
+        .theme-chiptune {
+            --bg-primary: #0f051d;
+            --bg-secondary: #1a0933;
+            --bg-card: rgba(35, 12, 65, 0.85);
+            --border-color: rgba(168, 85, 247, 0.5);
+            --text-main: #38bdf8;
+            --text-muted: #a855f7;
+            --accent-color: #f43f5e;
+            --font-family: '"Press Start 2P"', cursive;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg-primary); }
+        ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.4); border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.6); }
+
+        .task-card {
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .task-card:hover { transform: translateY(-2px); }
+
+        .check-anim {
+            transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+        }
+        .check-anim:hover { transform: scale(1.1); }
+        .check-anim:active { transform: scale(0.95); }
+
+        /* DYNAMIC STREAK TIER ANIMATIONS (13 TIERS) */
+        @keyframes rainbowShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .streak-tier-6 {
+            background: linear-gradient(90deg, #ef4444, #f97316, #eab308, #10b981, #06b6d4, #6366f1, #a855f7, #ec4899);
+            background-size: 200% 200%;
+            animation: rainbowShift 4s ease infinite;
+            color: #ffffff;
+            font-weight: 700;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.6);
+        }
+
+        @keyframes supernovaPulse {
+            0%, 100% { box-shadow: 0 0 8px rgba(6, 182, 212, 0.6); }
+            50% { box-shadow: 0 0 14px rgba(236, 72, 153, 0.8); }
+        }
+        .streak-tier-7 {
+            background: linear-gradient(135deg, #06b6d4 0%, #eab308 50%, #ec4899 100%);
+            color: #ffffff;
+            font-weight: 700;
+            animation: supernovaPulse 2.5s infinite;
+        }
+
+        @keyframes cosmicGlow {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        .streak-tier-8 {
+            background: linear-gradient(135deg, #312e81, #6d28d9, #c084fc, #4c1d95);
+            background-size: 200% 200%;
+            animation: cosmicGlow 5s ease infinite;
+            color: #f3e8ff;
+            border: 1px solid rgba(192, 132, 252, 0.5);
+        }
+
+        @keyframes solarFlame {
+            0%, 100% { box-shadow: 0 0 10px rgba(249, 115, 22, 0.8); }
+            50% { box-shadow: 0 0 18px rgba(234, 179, 8, 0.9); }
+        }
+        .streak-tier-9 {
+            background: linear-gradient(135deg, #b91c1c, #f97316, #fef08a);
+            color: #1c1917;
+            font-weight: 800;
+            animation: solarFlame 1.8s ease-in-out infinite;
+        }
+
+        @keyframes auroraWave {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .streak-tier-10 {
+            background: linear-gradient(120deg, #059669, #06b6d4, #8b5cf6, #10b981);
+            background-size: 250% 250%;
+            animation: auroraWave 6s ease infinite;
+            color: #ffffff;
+            font-weight: 700;
+        }
+
+        @keyframes diamondGlint {
+            0%, 100% { border-color: rgba(255, 255, 255, 0.4); box-shadow: 0 0 6px rgba(255,255,255,0.2); }
+            50% { border-color: rgba(255, 255, 255, 0.95); box-shadow: 0 0 14px rgba(255,255,255,0.7); }
+        }
+        .streak-tier-11 {
+            background: #090d16;
+            color: #f8fafc;
+            border: 1px solid #ffffff;
+            animation: diamondGlint 2s ease-in-out infinite;
+            font-weight: 700;
+        }
+
+        @keyframes phoenixBurn {
+            0%, 100% { transform: scale(1); filter: brightness(1); }
+            50% { transform: scale(1.03); filter: brightness(1.25); }
+        }
+        .streak-tier-12 {
+            background: linear-gradient(135deg, #991b1b, #dc2626, #f97316, #facc15);
+            color: #ffffff;
+            font-weight: 800;
+            animation: phoenixBurn 2s ease-in-out infinite;
+            box-shadow: 0 0 12px rgba(239, 68, 68, 0.6);
+        }
+
+        @keyframes celestialShine {
+            0% { background-position: 0% 50%; box-shadow: 0 0 15px rgba(250, 204, 21, 0.7); }
+            50% { background-position: 100% 50%; box-shadow: 0 0 25px rgba(244, 114, 182, 0.9); }
+            100% { background-position: 0% 50%; box-shadow: 0 0 15px rgba(250, 204, 21, 0.7); }
+        }
+        .streak-tier-13 {
+            background: linear-gradient(110deg, #fef08a, #f59e0b, #ec4899, #38bdf8, #fef08a);
+            background-size: 300% 300%;
+            color: #0f172a;
+            font-weight: 900;
+            animation: celestialShine 3s linear infinite;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+        }
+
+        /* Heatmap Tooltip */
+        .heatmap-cell { transition: transform 0.15s ease, filter 0.15s ease; }
+        .heatmap-cell:hover { transform: scale(1.3); filter: brightness(1.2); z-index: 10; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-brand-500 selection:text-white">
+
+    <!-- Navigation Header -->
+    <header class="border-b border-slate-800/80 bg-slate-900/90 backdrop-blur-md sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            
+            <!-- Brand & RPG Rank Badge -->
+            <div class="flex items-center space-x-3">
+                <div class="p-2 bg-brand-500/10 text-brand-500 rounded-xl border border-brand-500/20">
+                    <i data-lucide="shield-check" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-xl font-extrabold bg-gradient-to-r from-white via-slate-200 to-slate-400 bg-clip-text text-transparent">TaskFlow</h1>
+                        <span id="userRankBadge" class="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">Level 1 Novice</span>
+                    </div>
+                    <p class="text-xs text-slate-400 hidden sm:block">RPG Task Engine & Streak Mastery</p>
+                </div>
+            </div>
+
+            <!-- RPG XP Level Progress Bar -->
+            <div class="hidden lg:flex items-center gap-3 bg-slate-950/60 px-4 py-2 rounded-2xl border border-slate-800 flex-1 max-w-xs">
+                <div class="flex flex-col flex-1">
+                    <div class="flex justify-between items-center text-[11px] font-bold mb-1">
+                        <span id="xpLevelText" class="text-amber-400">Level 1</span>
+                        <span id="xpProgressText" class="text-slate-400">0 / 100 XP</span>
+                    </div>
+                    <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden p-0.5">
+                        <div id="xpBarFill" class="h-full bg-gradient-to-r from-amber-500 via-brand-500 to-emerald-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Header Controls & Status Badges -->
+            <div class="flex items-center space-x-2 sm:space-x-3">
+                
+                <!-- Streak Freeze / Life Preservers Indicator -->
+                <button id="streakFreezeBtn" class="px-3 py-1.5 bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-400 rounded-xl border border-cyan-500/30 text-xs font-bold flex items-center gap-1.5 transition" title="Streak Freezes prevent missed days from resetting streaks">
+                    <i data-lucide="shield" class="w-4 h-4 text-cyan-400"></i>
+                    <span id="freezeCountText">2 Freezes</span>
+                </button>
+
+                <!-- Live Clock & AM/PM Window Badge -->
+                <div id="liveClockBadge" class="hidden md:flex items-center gap-2 text-xs font-semibold px-3 py-1.5 rounded-xl bg-slate-800/90 border border-slate-700/80">
+                    <i data-lucide="clock" class="w-3.5 h-3.5 text-brand-400"></i>
+                    <span id="liveTimeText" class="text-slate-200 font-mono">12:00:00 AM</span>
+                    <span id="liveWindowTag" class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">AM PHASE</span>
+                </div>
+
+                <!-- Theme Switcher Selector -->
+                <div class="relative">
+                    <button id="themeMenuBtn" class="p-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl border border-slate-700 text-xs font-semibold flex items-center gap-1.5 transition">
+                        <i data-lucide="palette" class="w-4 h-4 text-purple-400"></i>
+                    </button>
+                    <!-- Theme Dropdown Menu -->
+                    <div id="themeDropdown" class="hidden absolute right-0 mt-2 w-48 bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl p-2 z-50 space-y-1">
+                        <button data-theme="default" class="theme-option w-full text-left px-3 py-2 text-xs rounded-xl font-medium text-slate-200 hover:bg-slate-800 transition flex items-center justify-between">
+                            <span>Default Slate</span>
+                            <span class="w-2 h-2 rounded-full bg-slate-400"></span>
+                        </button>
+                        <button data-theme="obsidian" class="theme-option w-full text-left px-3 py-2 text-xs rounded-xl font-medium text-slate-200 hover:bg-slate-800 transition flex items-center justify-between">
+                            <span>Obsidian Night</span>
+                            <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+                        </button>
+                        <button data-theme="cyberpunk" class="theme-option w-full text-left px-3 py-2 text-xs rounded-xl font-medium text-slate-200 hover:bg-slate-800 transition flex items-center justify-between">
+                            <span>Neon Cyberpunk</span>
+                            <span class="w-2 h-2 rounded-full bg-pink-500"></span>
+                        </button>
+                        <button data-theme="parchment" class="theme-option w-full text-left px-3 py-2 text-xs rounded-xl font-medium text-slate-200 hover:bg-slate-800 transition flex items-center justify-between">
+                            <span>Parchment RPG</span>
+                            <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                        </button>
+                        <button data-theme="chiptune" class="theme-option w-full text-left px-3 py-2 text-xs rounded-xl font-medium text-slate-200 hover:bg-slate-800 transition flex items-center justify-between">
+                            <span>Retro Chiptune</span>
+                            <span class="w-2 h-2 rounded-full bg-purple-500"></span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Open Backup / Tools Modal -->
+                <button id="openToolsModalBtn" class="p-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl border border-slate-700 text-xs font-semibold transition" title="Data Backup & Notifications Settings">
+                    <i data-lucide="settings" class="w-4 h-4"></i>
+                </button>
+
+                <!-- New Task Button -->
+                <button id="openAddTaskModalBtn" class="bg-brand-600 hover:bg-brand-500 active:bg-brand-700 text-white font-medium px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-xl text-sm flex items-center gap-2 transition shadow-lg shadow-brand-600/20">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    <span class="hidden xs:inline">New Task</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 w-full flex flex-col gap-6">
+
+        <!-- Timeframe Tabs & Rollover Banner -->
+        <section class="flex flex-col sm:flex-row gap-4 items-stretch sm:items-center justify-between border-b border-slate-800/80 pb-4">
+            <nav class="flex space-x-1 bg-slate-900/90 p-1.5 rounded-2xl border border-slate-800/80 self-start sm:self-auto overflow-x-auto max-w-full">
+                <button data-view="daily" class="view-tab-btn px-4 py-2 text-sm font-semibold rounded-xl transition flex items-center gap-2 text-white bg-slate-800 shadow-sm">
+                    <i data-lucide="sun" class="w-4 h-4 text-amber-400"></i>
+                    <span>Daily</span>
+                    <span id="badge-daily" class="ml-1 text-xs px-2 py-0.5 rounded-full bg-slate-700 text-slate-300">0</span>
+                </button>
+                <button data-view="weekly" class="view-tab-btn px-4 py-2 text-sm font-semibold rounded-xl transition flex items-center gap-2 text-slate-400 hover:text-white hover:bg-slate-800/50">
+                    <i data-lucide="calendar-days" class="w-4 h-4 text-emerald-400"></i>
+                    <span>Weekly</span>
+                    <span id="badge-weekly" class="ml-1 text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">0</span>
+                </button>
+                <button data-view="monthly" class="view-tab-btn px-4 py-2 text-sm font-semibold rounded-xl transition flex items-center gap-2 text-slate-400 hover:text-white hover:bg-slate-800/50">
+                    <i data-lucide="calendar-range" class="w-4 h-4 text-indigo-400"></i>
+                    <span>Monthly</span>
+                    <span id="badge-monthly" class="ml-1 text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">0</span>
+                </button>
+                <button data-view="yearly" class="view-tab-btn px-4 py-2 text-sm font-semibold rounded-xl transition flex items-center gap-2 text-slate-400 hover:text-white hover:bg-slate-800/50">
+                    <i data-lucide="sparkles" class="w-4 h-4 text-purple-400"></i>
+                    <span>Yearly</span>
+                    <span id="badge-yearly" class="ml-1 text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">0</span>
+                </button>
+            </nav>
+
+            <div class="flex items-center gap-3 self-end sm:self-auto text-xs text-slate-400">
+                <button id="toggleHeatmapBtn" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition font-semibold">
+                    <i data-lucide="layout-grid" class="w-3.5 h-3.5 text-emerald-400"></i>
+                    <span>Habit Heatmap</span>
+                </button>
+
+                <button id="openStreakLegendBtn" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700/80 text-amber-400 rounded-xl border border-slate-700/70 text-xs font-semibold flex items-center gap-1.5 transition">
+                    <i data-lucide="flame" class="w-4 h-4 text-amber-400"></i>
+                    <span>Streak Tiers</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- GitHub-Style Habit Heatmap Section (Collapsible) -->
+        <section id="heatmapContainer" class="hidden bg-slate-900/90 p-5 rounded-2xl border border-slate-800 shadow-xl space-y-3">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="activity" class="w-5 h-5 text-emerald-400"></i>
+                    <h3 class="text-sm font-bold text-white">52-Week Habit Contribution Grid</h3>
+                </div>
+                <div class="flex items-center gap-2 text-xs text-slate-400">
+                    <span>Less</span>
+                    <span class="w-3 h-3 rounded-sm bg-slate-800"></span>
+                    <span class="w-3 h-3 rounded-sm bg-emerald-900/60"></span>
+                    <span class="w-3 h-3 rounded-sm bg-emerald-700"></span>
+                    <span class="w-3 h-3 rounded-sm bg-emerald-500"></span>
+                    <span class="w-3 h-3 rounded-sm bg-emerald-300"></span>
+                    <span>More</span>
+                </div>
+            </div>
+            
+            <!-- Heatmap Grid Output -->
+            <div class="overflow-x-auto pb-2">
+                <div id="heatmapGrid" class="inline-grid grid-rows-7 grid-flow-col gap-1.5 min-w-[700px]">
+                    <!-- Dynamically populated 364 days -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Daily View Sub-Category Filters (AM / PM / Anytime) -->
+        <section id="dailySubFiltersContainer" class="flex flex-wrap items-center justify-between gap-3 bg-slate-900/60 p-3 rounded-2xl border border-slate-800/80">
+            <div class="flex items-center gap-2">
+                <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider pl-1">Daily Sub-Category:</span>
+                <div class="flex space-x-1">
+                    <button data-filter="all" class="daily-subfilter-btn px-3 py-1.5 text-xs font-semibold rounded-xl transition bg-slate-800 text-white border border-slate-700">
+                        All
+                    </button>
+                    <button data-filter="AM" class="daily-subfilter-btn px-3 py-1.5 text-xs font-semibold rounded-xl transition text-slate-400 hover:text-white hover:bg-slate-800/50">
+                        <i data-lucide="sun-medium" class="w-3.5 h-3.5 inline mr-1 text-amber-400"></i>AM Window (12A-12P)
+                    </button>
+                    <button data-filter="PM" class="daily-subfilter-btn px-3 py-1.5 text-xs font-semibold rounded-xl transition text-slate-400 hover:text-white hover:bg-slate-800/50">
+                        <i data-lucide="moon" class="w-3.5 h-3.5 inline mr-1 text-indigo-400"></i>PM Window (12P-12A)
+                    </button>
+                    <button data-filter="Anytime" class="daily-subfilter-btn px-3 py-1.5 text-xs font-semibold rounded-xl transition text-slate-400 hover:text-white hover:bg-slate-800/50">
+                        <i data-lucide="infinity" class="w-3.5 h-3.5 inline mr-1 text-emerald-400"></i>Anytime
+                    </button>
+                </div>
+            </div>
+
+            <div id="subfilterStatusHint" class="text-xs text-slate-400 flex items-center gap-1.5">
+                <i data-lucide="zap" class="w-3.5 h-3.5 text-amber-400"></i>
+                <span>Complete on-time window tasks for +25 Bonus XP!</span>
+            </div>
+        </section>
+
+        <!-- Progress Overview Banner -->
+        <section class="bg-gradient-to-r from-slate-900 via-slate-900 to-slate-800/90 rounded-2xl p-5 border border-slate-800 shadow-xl relative overflow-hidden">
+            <div class="absolute top-0 right-0 transform translate-x-8 -translate-y-8 w-48 h-48 bg-brand-500/10 rounded-full blur-3xl pointer-events-none"></div>
+            
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 relative z-10">
+                <div class="space-y-1">
+                    <div class="flex items-center gap-2">
+                        <span id="progressTitle" class="text-sm font-semibold uppercase tracking-wider text-slate-400">Daily Completion Rate</span>
+                        <span id="completionBadge" class="text-xs px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">0% Done</span>
+                    </div>
+                    <div class="text-2xl sm:text-3xl font-extrabold text-white flex items-baseline gap-2">
+                        <span id="completedCount">0</span>
+                        <span class="text-slate-500 text-lg font-normal">of</span>
+                        <span id="totalCount">0</span>
+                        <span class="text-slate-400 text-base font-normal">Tasks Finished</span>
+                    </div>
+                </div>
+
+                <!-- Custom Progress Bar -->
+                <div class="w-full md:w-72 space-y-2">
+                    <div class="flex justify-between text-xs font-semibold">
+                        <span class="text-slate-400">Progress</span>
+                        <span id="progressPercentText" class="text-brand-400">0%</span>
+                    </div>
+                    <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden p-0.5 border border-slate-700/50">
+                        <div id="progressBarFill" class="h-full bg-gradient-to-r from-brand-500 to-emerald-400 rounded-full transition-all duration-500 ease-out" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Task Columns Grid (To Do vs Done) -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 flex-1">
+            
+            <!-- Column 1: TO DO -->
+            <div class="flex flex-col bg-slate-900/60 rounded-2xl border border-slate-800/80 p-4 sm:p-5 min-h-[380px]">
+                <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-800/60">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-3 h-3 rounded-full bg-amber-400"></div>
+                        <h2 class="font-bold text-slate-200 text-base flex items-center gap-2">
+                            To Do
+                        </h2>
+                        <span id="todoBadge" class="text-xs px-2 py-0.5 rounded-md bg-slate-800 text-slate-400 font-medium">0</span>
+                    </div>
+                    <span class="text-xs text-slate-500">Pending tasks</span>
+                </div>
+
+                <!-- To Do List Container -->
+                <div id="todoContainer" class="space-y-3 flex-1 flex flex-col">
+                    <!-- Dynamic Items Inject Here -->
+                </div>
+            </div>
+
+            <!-- Column 2: DONE -->
+            <div class="flex flex-col bg-slate-900/60 rounded-2xl border border-slate-800/80 p-4 sm:p-5 min-h-[380px]">
+                <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-800/60">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-3 h-3 rounded-full bg-emerald-400"></div>
+                        <h2 class="font-bold text-slate-200 text-base flex items-center gap-2">
+                            Completed
+                        </h2>
+                        <span id="doneBadge" class="text-xs px-2 py-0.5 rounded-md bg-slate-800 text-slate-400 font-medium">0</span>
+                    </div>
+                    <span class="text-xs text-slate-500">Finished in current period</span>
+                </div>
+
+                <!-- Done List Container -->
+                <div id="doneContainer" class="space-y-3 flex-1 flex flex-col">
+                    <!-- Dynamic Items Inject Here -->
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-800/80 py-4 text-center text-xs text-slate-500 mt-8">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+            <p>TaskFlow Pro &copy; Automated Time-Windowed Habit Tracker & RPG Engine</p>
+            <div class="flex items-center gap-4">
+                <button id="resetDemoBtn" class="hover:text-slate-400 transition underline underline-offset-2">Reset Demo Data</button>
+                <span>&bull;</span>
+                <span class="text-slate-600">Local Storage Sync</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Add Task Modal -->
+    <div id="addTaskModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden transition-opacity duration-200 opacity-0">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md p-6 shadow-2xl transform scale-95 transition-transform duration-200" id="modalCard">
+            
+            <div class="flex items-center justify-between pb-4 border-b border-slate-800 mb-5">
+                <div class="flex items-center gap-2">
+                    <div class="p-2 bg-brand-500/10 text-brand-400 rounded-lg">
+                        <i data-lucide="plus-circle" class="w-5 h-5"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-white">Create New Task</h3>
+                </div>
+                <button id="closeModalBtn" class="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="addTaskForm" class="space-y-4">
+                <div>
+                    <label for="taskTitle" class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">Task Name *</label>
+                    <input type="text" id="taskTitle" required placeholder="e.g. Morning Hydration, Review Budget..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition">
+                </div>
+
+                <div>
+                    <label for="taskTimeframe" class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">Recurring Frequency *</label>
+                    <select id="taskTimeframe" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition">
+                        <option value="daily" selected>Daily (Resets every day)</option>
+                        <option value="weekly">Weekly (Resets every Monday)</option>
+                        <option value="monthly">Monthly (Resets 1st of month)</option>
+                        <option value="yearly">Yearly (Resets Jan 1st)</option>
+                    </select>
+                </div>
+
+                <!-- Daily Time Window -->
+                <div id="timeWindowSelectorGroup">
+                    <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">Daily Time Window</label>
+                    <div class="grid grid-cols-3 gap-2">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="timeWindow" value="Anytime" checked class="peer sr-only">
+                            <div class="text-center py-2 px-2 text-xs rounded-lg border border-slate-800 bg-slate-950 text-slate-400 peer-checked:bg-brand-500/10 peer-checked:border-brand-500/50 peer-checked:text-brand-400 font-medium transition">
+                                Anytime
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="timeWindow" value="AM" class="peer sr-only">
+                            <div class="text-center py-2 px-2 text-xs rounded-lg border border-slate-800 bg-slate-950 text-slate-400 peer-checked:bg-amber-500/10 peer-checked:border-amber-500/50 peer-checked:text-amber-400 font-medium transition">
+                                AM Window
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="timeWindow" value="PM" class="peer sr-only">
+                            <div class="text-center py-2 px-2 text-xs rounded-lg border border-slate-800 bg-slate-950 text-slate-400 peer-checked:bg-indigo-500/10 peer-checked:border-indigo-500/50 peer-checked:text-indigo-400 font-medium transition">
+                                PM Window
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Weekly Specific Days Selector -->
+                <div id="weeklyDaysSelectorGroup" class="hidden">
+                    <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">Scheduled Day(s) of Week</label>
+                    <div class="grid grid-cols-7 gap-1">
+                        <label class="cursor-pointer">
+                            <input type="checkbox" name="weeklyDays" value="Mon" class="peer sr-only">
+                            <div class="text-center py-2 text-[11px] rounded-lg border border-slate-800 bg-slate-950 text-slate-400 peer-checked:bg-emerald-500/20 peer-checked:border-emerald-500/60 peer-checked:text-emerald-300 font-bold transition">Mon</div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="checkbox" name="weeklyDays" value="Tue" class="peer sr-only">
+                            <div class="text-center py-2 text-[11px] rounded-lg border border-slate-800 bg-slate-950 text-slate-400 peer-checked:bg-emerald-500/20 peer-checked:border-emerald-500/60 peer-checked:text-emerald-300 font-bold transition">Tue</div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="checkbox" name="weeklyDays" value="Wed" class="peer sr-only">
+                            <div class="text-center py-2 text-[11px] rounded-lg border border-slate-800 bg-slate-950 text-slate-400 peer-checked:bg-emerald-500/20 peer-checked:border-emerald-500/60 peer-checked:text-emerald-300 font-bold transition">Wed</div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="checkbox" name="weeklyDays" value="Thu" class="peer sr-only">
+                            <div class="text-center py-2 text-[11px] rounded-lg border border-slate-800 bg-slate-950 text-slate-400 peer-checked:bg-emerald-500/20 peer-checked:border-emerald-500/60 peer-checked:text-emerald-300 font-bold transition">Thu</div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="checkbox" name="weeklyDays" value="Fri" class="peer sr-only">
+                            <div class="text-center py-2 text-[11px] rounded-lg border border-slate-800 bg-slate-950 text-slate-400 peer-checked:bg-emerald-500/20 peer-checked:border-emerald-500/60 peer-checked:text-emerald-300 font-bold transition">Fri</div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="checkbox" name="weeklyDays" value="Sat" class="peer sr-only">
+                            <div class="text-center py-2 text-[11px] rounded-lg border border-slate-800 bg-slate-950 text-slate-400 peer-checked:bg-emerald-500/20 peer-checked:border-emerald-500/60 peer-checked:text-emerald-300 font-bold transition">Sat</div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="checkbox" name="weeklyDays" value="Sun" class="peer sr-only">
+                            <div class="text-center py-2 text-[11px] rounded-lg border border-slate-800 bg-slate-950 text-slate-400 peer-checked:bg-emerald-500/20 peer-checked:border-emerald-500/60 peer-checked:text-emerald-300 font-bold transition">Sun</div>
+                        </label>
+                    </div>
+                    <p class="text-[10px] text-slate-500 mt-1">Leave unchecked if task can be done any day of the week.</p>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">Category Tag</label>
+                    <div class="grid grid-cols-4 gap-2">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="category" value="Health" checked class="peer sr-only">
+                            <div class="text-center py-2 px-1 text-xs rounded-lg border border-slate-800 bg-slate-950 text-slate-400 peer-checked:bg-emerald-500/10 peer-checked:border-emerald-500/50 peer-checked:text-emerald-400 font-medium transition">
+                                Health
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="category" value="Work" class="peer sr-only">
+                            <div class="text-center py-2 px-1 text-xs rounded-lg border border-slate-800 bg-slate-950 text-slate-400 peer-checked:bg-brand-500/10 peer-checked:border-brand-500/50 peer-checked:text-brand-400 font-medium transition">
+                                Work
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="category" value="Personal" class="peer sr-only">
+                            <div class="text-center py-2 px-1 text-xs rounded-lg border border-slate-800 bg-slate-950 text-slate-400 peer-checked:bg-purple-500/10 peer-checked:border-purple-500/50 peer-checked:text-purple-400 font-medium transition">
+                                Personal
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="category" value="Finance" class="peer sr-only">
+                            <div class="text-center py-2 px-1 text-xs rounded-lg border border-slate-800 bg-slate-950 text-slate-400 peer-checked:bg-amber-500/10 peer-checked:border-amber-500/50 peer-checked:text-amber-400 font-medium transition">
+                                Finance
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="pt-3 flex items-center justify-end gap-3 border-t border-slate-800">
+                    <button type="button" id="cancelModalBtn" class="px-4 py-2 text-sm text-slate-400 hover:text-white rounded-xl hover:bg-slate-800 transition">Cancel</button>
+                    <button type="submit" class="px-5 py-2 text-sm font-semibold text-white bg-brand-600 hover:bg-brand-500 rounded-xl transition shadow-lg shadow-brand-600/20">Add Task</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Data Backup & Notification Tools Modal -->
+    <div id="toolsModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden transition-opacity duration-200 opacity-0">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md p-6 shadow-2xl transform scale-95 transition-transform duration-200" id="toolsCard">
+            
+            <div class="flex items-center justify-between pb-4 border-b border-slate-800 mb-5">
+                <div class="flex items-center gap-2">
+                    <div class="p-2 bg-brand-500/10 text-brand-400 rounded-lg">
+                        <i data-lucide="database" class="w-5 h-5"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-white">Data Management & Alerts</h3>
+                </div>
+                <button id="closeToolsModalBtn" class="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="space-y-4">
+                <!-- Notifications Switcher -->
+                <div class="p-3 bg-slate-950 rounded-xl border border-slate-800 flex items-center justify-between">
+                    <div>
+                        <h4 class="text-xs font-bold text-white flex items-center gap-1.5">
+                            <i data-lucide="bell" class="w-3.5 h-3.5 text-brand-400"></i>
+                            Window Expiry Reminders
+                        </h4>
+                        <p class="text-[11px] text-slate-400">Alert 30m before AM/PM window closes</p>
+                    </div>
+                    <button id="toggleNotificationsBtn" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 transition">
+                        Enable
+                    </button>
+                </div>
+
+                <!-- Export Data -->
+                <div class="space-y-2">
+                    <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider">Export Data</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button id="exportJsonBtn" class="px-3 py-2 bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-xl text-xs font-semibold text-slate-200 flex items-center justify-center gap-2 transition">
+                            <i data-lucide="download" class="w-4 h-4 text-emerald-400"></i>
+                            JSON Backup
+                        </button>
+                        <button id="exportCsvBtn" class="px-3 py-2 bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-xl text-xs font-semibold text-slate-200 flex items-center justify-center gap-2 transition">
+                            <i data-lucide="file-spreadsheet" class="w-4 h-4 text-brand-400"></i>
+                            Export CSV
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Import Data -->
+                <div class="space-y-2">
+                    <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider">Import Backup</label>
+                    <input type="file" id="importJsonInput" accept=".json" class="hidden">
+                    <button id="triggerImportBtn" class="w-full py-2 bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-xl text-xs font-semibold text-slate-200 flex items-center justify-center gap-2 transition">
+                        <i data-lucide="upload" class="w-4 h-4 text-indigo-400"></i>
+                        Restore JSON Backup
+                    </button>
+                </div>
+            </div>
+
+            <div class="mt-6 pt-4 border-t border-slate-800 text-right">
+                <button id="closeToolsModalBtn2" class="px-4 py-2 text-sm text-slate-400 hover:text-white rounded-xl hover:bg-slate-800 transition">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Streak Tier Guide Modal -->
+    <div id="streakLegendModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden transition-opacity duration-200 opacity-0">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-xl p-6 shadow-2xl max-h-[85vh] overflow-y-auto" id="streakLegendCard">
+            <div class="flex items-center justify-between pb-4 border-b border-slate-800 mb-4">
+                <div class="flex items-center gap-2">
+                    <div class="p-2 bg-amber-500/10 text-amber-400 rounded-lg">
+                        <i data-lucide="flame" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-white">13-Tier Streak Milestones</h3>
+                        <p class="text-xs text-slate-400">Evolve streak colors & trigger custom confetti effects!</p>
+                    </div>
+                </div>
+                <button id="closeStreakLegendBtn" class="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div id="streakTierLegendList" class="space-y-2 text-xs">
+                <!-- Dynamically Populated by JS -->
+            </div>
+
+            <div class="mt-6 pt-4 border-t border-slate-800 text-center">
+                <button id="closeStreakLegendBtn2" class="px-5 py-2 text-sm font-semibold text-white bg-slate-800 hover:bg-slate-700 rounded-xl transition">Got It!</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 bg-slate-800 border border-slate-700 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div id="toastIcon" class="text-emerald-400">
+            <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+        </div>
+        <p id="toastMessage" class="text-sm font-medium">Notification</p>
+    </div>
+
+    <script>
+        /* ==========================================================================
+           1. Application State & Storage
+           ========================================================================== */
+        
+        const STORAGE_KEY = 'taskflow_pro_v3';
+
+        // 13 Streak Tiers Definitions with styles, palettes & confetti particle configs
+        const STREAK_TIERS = [
+            { min: 1, max: 6, level: 1, name: 'Amber Warmth', class: 'bg-amber-500/20 text-amber-400 border-amber-500/30', colors: ['#f59e0b', '#d97706', '#fbbf24'] },
+            { min: 7, max: 13, level: 2, name: 'Emerald Fresh', class: 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30', colors: ['#10b981', '#059669', '#34d399'] },
+            { min: 14, max: 29, level: 3, name: 'Royal Violet', class: 'bg-purple-500/20 text-purple-300 border-purple-500/30', colors: ['#8b5cf6', '#6d28d9', '#c084fc'] },
+            { min: 30, max: 59, level: 4, name: 'Ocean Sunset Gradient', class: 'bg-gradient-to-r from-cyan-500 to-orange-500 text-white font-bold border-cyan-400/40', colors: ['#06b6d4', '#f97316', '#38bdf8'] },
+            { min: 60, max: 89, level: 5, name: 'Cyber Neon Pink & Red', class: 'bg-gradient-to-r from-pink-500 to-red-500 text-white font-bold border-pink-400/40', colors: ['#ec4899', '#ef4444', '#f43f5e'] },
+            { min: 90, max: 119, level: 6, name: 'Full Spectrum Rainbow', class: 'streak-tier-6 border-white/40', colors: ['#ef4444', '#f97316', '#eab308', '#10b981', '#06b6d4', '#6366f1', '#a855f7'] },
+            { min: 120, max: 149, level: 7, name: 'Supernova Cyan-Gold-Pink', class: 'streak-tier-7 border-pink-400/50', colors: ['#06b6d4', '#eab308', '#ec4899'] },
+            { min: 150, max: 179, level: 8, name: 'Cosmic Nebula Shimmer', class: 'streak-tier-8', colors: ['#312e81', '#6d28d9', '#c084fc', '#4c1d95'] },
+            { min: 180, max: 209, level: 9, name: 'Solar Flare Pulse', class: 'streak-tier-9', colors: ['#b91c1c', '#f97316', '#fef08a'] },
+            { min: 210, max: 249, level: 10, name: 'Aurora Borealis Wave', class: 'streak-tier-10 border-emerald-400/40', colors: ['#059669', '#06b6d4', '#8b5cf6', '#10b981'] },
+            { min: 250, max: 299, level: 11, name: 'Diamond Obsidian Glint', class: 'streak-tier-11', colors: ['#ffffff', '#94a3b8', '#38bdf8'] },
+            { min: 300, max: 364, level: 12, name: 'Phoenix Inferno Flame', class: 'streak-tier-12', colors: ['#991b1b', '#dc2626', '#f97316', '#facc15'] },
+            { min: 365, max: 99999, level: 13, name: 'Celestial Crown (365+ Days)', class: 'streak-tier-13', colors: ['#fef08a', '#f59e0b', '#ec4899', '#38bdf8', '#ffffff'] }
+        ];
+
+        // Seed Tasks
+        const DEFAULT_TASKS = [
+            {
+                id: 'task-1',
+                title: 'Morning Water Hydration (1L) & Sunlight Walk',
+                timeframe: 'daily',
+                timeWindow: 'AM',
+                category: 'Health',
+                completed: false,
+                streak: 4,
+                totalCompletions: 18,
+                lastCompletedPeriod: ''
+            },
+            {
+                id: 'task-2',
+                title: 'Clean Email Inbox & Plan Priorities',
+                timeframe: 'daily',
+                timeWindow: 'AM',
+                category: 'Work',
+                completed: true,
+                streak: 15,
+                totalCompletions: 32,
+                lastCompletedPeriod: ''
+            },
+            {
+                id: 'task-3',
+                title: '30-Minute Focused Evening Workout',
+                timeframe: 'daily',
+                timeWindow: 'PM',
+                category: 'Health',
+                completed: false,
+                streak: 32,
+                totalCompletions: 65,
+                lastCompletedPeriod: ''
+            },
+            {
+                id: 'task-4',
+                title: 'Read 15 Pages of Non-Fiction',
+                timeframe: 'daily',
+                timeWindow: 'Anytime',
+                category: 'Personal',
+                completed: false,
+                streak: 95,
+                totalCompletions: 120,
+                lastCompletedPeriod: ''
+            },
+            {
+                id: 'task-5',
+                title: 'Weekly Grocery Shopping & Meal Prep',
+                timeframe: 'weekly',
+                timeWindow: 'Anytime',
+                weeklyDays: ['Tue', 'Sat'],
+                category: 'Finance',
+                completed: false,
+                streak: 12,
+                totalCompletions: 48,
+                lastCompletedPeriod: ''
+            },
+            {
+                id: 'task-6',
+                title: 'Shampoo & Deep Conditioning Shower',
+                timeframe: 'weekly',
+                timeWindow: 'Anytime',
+                weeklyDays: ['Fri'],
+                category: 'Personal',
+                completed: false,
+                streak: 8,
+                totalCompletions: 24,
+                lastCompletedPeriod: ''
+            }
+        ];
+
+        let state = {
+            currentView: 'daily',
+            dailySubFilter: 'all',
+            activeTheme: 'default',
+            xp: 0,
+            level: 1,
+            streakFreezes: 2,
+            notificationsEnabled: false,
+            tasks: [],
+            historyGrid: {}, // Map of date 'YYYY-MM-DD' => completion count
+            lastCheckPeriods: {
+                daily: '',
+                weekly: '',
+                monthly: '',
+                yearly: ''
+            }
+        };
+
+        /* ==========================================================================
+           2. RPG XP & Leveling Logic
+           ========================================================================== */
+
+        function getXpForNextLevel(level) {
+            return level * 100;
+        }
+
+        function getRankTitle(level) {
+            if (level < 3) return 'Level ' + level + ' Novice';
+            if (level < 7) return 'Level ' + level + ' Apprentice';
+            if (level < 15) return 'Level ' + level + ' Task Master';
+            if (level < 25) return 'Level ' + level + ' Habit Grandmaster';
+            return 'Level ' + level + ' Mythic Champion';
+        }
+
+        function addXp(amount) {
+            state.xp += amount;
+            let needed = getXpForNextLevel(state.level);
+
+            while (state.xp >= needed) {
+                state.xp -= needed;
+                state.level += 1;
+                state.streakFreezes += 1; // Award +1 streak freeze per level
+                needed = getXpForNextLevel(state.level);
+                showToast(`🎉 LEVEL UP! You are now ${getRankTitle(state.level)}! Earned +1 Streak Freeze 🛡️`);
+                triggerLevelUpConfetti();
+            }
+            saveState();
+            renderProgressSummary();
+        }
+
+        /* ==========================================================================
+           3. Date & Time Window Helper Logic
+           ========================================================================== */
+
+        function getPeriodKeys(date = new Date()) {
+            const yyyy = date.getFullYear();
+            const mm = String(date.getMonth() + 1).padStart(2, '0');
+            const dd = String(date.getDate()).padStart(2, '0');
+
+            const daily = `${yyyy}-${mm}-${dd}`;
+
+            const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+            const dayNum = d.getUTCDay() || 7;
+            d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+            const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+            const weekNo = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+            const weekly = `${d.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`;
+
+            const monthly = `${yyyy}-${mm}`;
+            const yearly = `${yyyy}`;
+
+            return { daily, weekly, monthly, yearly };
+        }
+
+        function getCurrentTimePhase() {
+            const now = new Date();
+            return now.getHours() < 12 ? 'AM' : 'PM';
+        }
+
+        function getTimeWindowStatus(task) {
+            if (task.timeframe !== 'daily' || !task.timeWindow || task.timeWindow === 'Anytime') {
+                return 'anytime';
+            }
+            const currentPhase = getCurrentTimePhase();
+            if (task.timeWindow === currentPhase) return 'active';
+            if (task.timeWindow === 'AM' && currentPhase === 'PM') return 'closed';
+            if (task.timeWindow === 'PM' && currentPhase === 'AM') return 'upcoming';
+            return 'anytime';
+        }
+
+        function getStreakBadgeInfo(streak = 0) {
+            if (streak <= 0) {
+                return { class: 'bg-slate-800 text-slate-400 border-slate-700', name: 'No Streak', icon: 'flame', isCrown: false, colors: ['#64748b'] };
+            }
+            const tier = STREAK_TIERS.find(t => streak >= t.min && streak <= t.max) || STREAK_TIERS[STREAK_TIERS.length - 1];
+            return {
+                class: tier.class,
+                name: tier.name,
+                icon: streak >= 365 ? 'crown' : 'flame',
+                isCrown: streak >= 365,
+                colors: tier.colors
+            };
+        }
+
+        /* ==========================================================================
+           4. Initialization & Auto-Rollover Engine
+           ========================================================================== */
+
+        function initApp() {
+            loadState();
+            checkAndApplyRollover();
+            applyTheme(state.activeTheme);
+            saveState();
+            setupEventListeners();
+            startLiveClock();
+            render();
+            checkWindowAlertNotifications();
+            
+            setInterval(() => {
+                if (checkAndApplyRollover()) {
+                    saveState();
+                    render();
+                }
+                checkWindowAlertNotifications();
+            }, 30000);
+        }
+
+        function loadState() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            const currentPeriods = getPeriodKeys();
+
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    state.tasks = parsed.tasks || [];
+                    state.lastCheckPeriods = parsed.lastCheckPeriods || currentPeriods;
+                    state.currentView = parsed.currentView || 'daily';
+                    state.dailySubFilter = parsed.dailySubFilter || 'all';
+                    state.activeTheme = parsed.activeTheme || 'default';
+                    state.xp = parsed.xp || 0;
+                    state.level = parsed.level || 1;
+                    state.streakFreezes = parsed.streakFreezes !== undefined ? parsed.streakFreezes : 2;
+                    state.notificationsEnabled = parsed.notificationsEnabled || false;
+                    state.historyGrid = parsed.historyGrid || {};
+                } catch (e) {
+                    console.error('Failed to parse state', e);
+                    loadDefaults(currentPeriods);
+                }
+            } else {
+                loadDefaults(currentPeriods);
+            }
+        }
+
+        function loadDefaults(currentPeriods) {
+            state.tasks = DEFAULT_TASKS.map(t => ({
+                ...t,
+                lastCompletedPeriod: t.completed ? currentPeriods[t.timeframe] : ''
+            }));
+            state.lastCheckPeriods = currentPeriods;
+            state.currentView = 'daily';
+            state.dailySubFilter = 'all';
+            state.activeTheme = 'default';
+            state.xp = 0;
+            state.level = 1;
+            state.streakFreezes = 2;
+            state.historyGrid = {};
+        }
+
+        function saveState() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        }
+
+        function checkAndApplyRollover() {
+            const currentPeriods = getPeriodKeys();
+            let rolledOverAny = false;
+
+            ['daily', 'weekly', 'monthly', 'yearly'].forEach(tf => {
+                const lastKey = state.lastCheckPeriods[tf];
+                const currentKey = currentPeriods[tf];
+
+                if (lastKey && lastKey !== currentKey) {
+                    rolledOverAny = true;
+
+                    state.tasks.forEach(task => {
+                        if (task.timeframe === tf) {
+                            if (!task.completed) {
+                                // Streak Freeze check: If freezes available, consume one to shield streak!
+                                if (task.streak > 0 && state.streakFreezes > 0) {
+                                    state.streakFreezes -= 1;
+                                    showToast(`🛡️ Streak Freeze used for "${task.title}"! Streak preserved!`);
+                                } else {
+                                    task.streak = 0;
+                                }
+                            }
+                            task.completed = false;
+                        }
+                    });
+
+                    state.lastCheckPeriods[tf] = currentKey;
+                } else if (!lastKey) {
+                    state.lastCheckPeriods[tf] = currentKey;
+                }
+            });
+
+            return rolledOverAny;
+        }
+
+        function startLiveClock() {
+            function updateClock() {
+                const now = new Date();
+                const liveTimeText = document.getElementById('liveTimeText');
+                const liveWindowTag = document.getElementById('liveWindowTag');
+
+                if (liveTimeText) liveTimeText.textContent = now.toLocaleTimeString('en-US');
+
+                const phase = getCurrentTimePhase();
+                if (liveWindowTag) {
+                    if (phase === 'AM') {
+                        liveWindowTag.textContent = 'AM PHASE';
+                        liveWindowTag.className = 'px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30';
+                    } else {
+                        liveWindowTag.textContent = 'PM PHASE';
+                        liveWindowTag.className = 'px-1.5 py-0.5 rounded text-[10px] font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30';
+                    }
+                }
+            }
+            updateClock();
+            setInterval(updateClock, 1000);
+        }
+
+        /* ==========================================================================
+           5. Task Actions & Streak Confetti Engine
+           ========================================================================== */
+
+        function toggleTaskCompletion(taskId) {
+            const task = state.tasks.find(t => t.id === taskId);
+            if (!task) return;
+
+            const currentPeriods = getPeriodKeys();
+            const currentPeriodKey = currentPeriods[task.timeframe];
+            const todayKey = currentPeriods.daily;
+
+            if (!task.completed) {
+                task.completed = true;
+                task.totalCompletions = (task.totalCompletions || 0) + 1;
+                task.streak = (task.streak || 0) + 1;
+                task.lastCompletedPeriod = currentPeriodKey;
+
+                // Update Heatmap history
+                state.historyGrid[todayKey] = (state.historyGrid[todayKey] || 0) + 1;
+
+                // Award Base XP & Bonus XP for On-Time AM/PM Window Completion
+                let xpGain = 50;
+                const windowStatus = getTimeWindowStatus(task);
+                if (windowStatus === 'active') {
+                    xpGain += 25; // On-time window bonus!
+                }
+                if (task.streak >= 7) xpGain += 10;
+                if (task.streak >= 30) xpGain += 25;
+
+                addXp(xpGain);
+
+                // Fire Streak-Tiered Confetti Particle Explosion
+                triggerStreakConfetti(task.streak);
+                showToast(`Completed "${task.title}"! +${xpGain} XP 🔥 ${task.streak} streak!`);
+            } else {
+                task.completed = false;
+                task.totalCompletions = Math.max(0, (task.totalCompletions || 1) - 1);
+                task.streak = Math.max(0, (task.streak || 1) - 1);
+                task.lastCompletedPeriod = '';
+                if (state.historyGrid[todayKey]) {
+                    state.historyGrid[todayKey] = Math.max(0, state.historyGrid[todayKey] - 1);
+                }
+                showToast(`Moved "${task.title}" back to To Do`);
+            }
+
+            saveState();
+            render();
+        }
+
+        function triggerStreakConfetti(streak) {
+            const info = getStreakBadgeInfo(streak);
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: Math.min(150, 30 + streak * 2),
+                    spread: 70,
+                    origin: { y: 0.7 },
+                    colors: info.colors
+                });
+            }
+        }
+
+        function triggerLevelUpConfetti() {
+            if (typeof confetti === 'function') {
+                confetti({ particleCount: 200, spread: 100, origin: { y: 0.5 } });
+            }
+        }
+
+        function checkWindowAlertNotifications() {
+            if (!state.notificationsEnabled) return;
+            const now = new Date();
+            const hours = now.getHours();
+            const mins = now.getMinutes();
+
+            // Check if 11:30 AM or 11:30 PM (30 minutes remaining in window)
+            if ((hours === 11 && mins === 30) || (hours === 23 && mins === 30)) {
+                const phase = hours < 12 ? 'AM' : 'PM';
+                const pendingCount = state.tasks.filter(t => t.timeframe === 'daily' && t.timeWindow === phase && !t.completed).length;
+
+                if (pendingCount > 0 && Notification.permission === 'granted') {
+                    new Notification('TaskFlow Window Warning!', {
+                        body: `You have ${pendingCount} pending ${phase} task(s) expiring in 30 minutes!`,
+                        icon: 'https://cdn-icons-png.flaticon.com/512/3135/3135715.png'
+                    });
+                }
+            }
+        }
+        function addNewTask(title, timeframe, timeWindow, category, weeklyDays = []) {
+            const newTask = {
+                id: 'task-' + Date.now(),
+                title: title.trim(),
+                timeframe,
+                timeWindow: timeframe === 'daily' ? timeWindow : 'Anytime',
+                weeklyDays: timeframe === 'weekly' ? weeklyDays : [],
+                category,
+                completed: false,
+                streak: 0,
+                totalCompletions: 0,
+                lastCompletedPeriod: ''
+            };
+
+            state.tasks.unshift(newTask);
+            state.currentView = timeframe;
+            if (timeframe === 'daily') state.dailySubFilter = 'all';
+
+            saveState();
+            render();
+            showToast(`Created new ${timeframe} task!`);
+        }
+
+        function deleteTask(taskId) {
+            const task = state.tasks.find(t => t.id === taskId);
+            if (!task) return;
+
+            state.tasks = state.tasks.filter(t => t.id !== taskId);
+            saveState();
+            render();
+            showToast(`Deleted task "${task.title}"`);
+        }
+
+        function applyTheme(themeName) {
+            state.activeTheme = themeName;
+            document.body.className = `min-h-screen flex flex-col justify-between selection:bg-brand-500 selection:text-white theme-${themeName}`;
+        }
+
+        /* ==========================================================================
+           6. UI Rendering Engine
+           ========================================================================== */
+
+        function render() {
+            renderTabs();
+            renderDailySubFilterBar();
+            renderProgressSummary();
+            renderTaskColumns();
+            renderStreakLegendList();
+            renderHeatmapGrid();
+            lucide.createIcons();
+        }
+
+        function renderTabs() {
+            const views = ['daily', 'weekly', 'monthly', 'yearly'];
+
+            views.forEach(view => {
+                const count = state.tasks.filter(t => t.timeframe === view).length;
+                const badge = document.getElementById(`badge-${view}`);
+                if (badge) badge.textContent = count;
+
+                const tabBtn = document.querySelector(`.view-tab-btn[data-view="${view}"]`);
+                if (tabBtn) {
+                    if (state.currentView === view) {
+                        tabBtn.className = "view-tab-btn px-4 py-2 text-sm font-semibold rounded-xl transition flex items-center gap-2 text-white bg-slate-800 border border-slate-700/80 shadow-md";
+                        if (badge) badge.className = "ml-1 text-xs px-2 py-0.5 rounded-full bg-brand-500/20 text-brand-300 font-bold";
+                    } else {
+                        tabBtn.className = "view-tab-btn px-4 py-2 text-sm font-semibold rounded-xl transition flex items-center gap-2 text-slate-400 hover:text-white hover:bg-slate-800/50";
+                        if (badge) badge.className = "ml-1 text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-400";
+                    }
+                }
+            });
+        }
+
+        function renderDailySubFilterBar() {
+            const container = document.getElementById('dailySubFiltersContainer');
+            if (!container) return;
+
+            if (state.currentView === 'daily') {
+                container.classList.remove('hidden');
+                container.classList.add('flex');
+
+                document.querySelectorAll('.daily-subfilter-btn').forEach(btn => {
+                    const filter = btn.getAttribute('data-filter');
+                    if (filter === state.dailySubFilter) {
+                        btn.className = "daily-subfilter-btn px-3 py-1.5 text-xs font-semibold rounded-xl transition bg-brand-600 text-white border border-brand-500 shadow-sm";
+                    } else {
+                        btn.className = "daily-subfilter-btn px-3 py-1.5 text-xs font-semibold rounded-xl transition text-slate-400 hover:text-white hover:bg-slate-800/50";
+                    }
+                });
+            } else {
+                container.classList.add('hidden');
+                container.classList.remove('flex');
+            }
+        }
+
+        function getFilteredTasks() {
+            let tasks = state.tasks.filter(t => t.timeframe === state.currentView);
+            if (state.currentView === 'daily' && state.dailySubFilter !== 'all') {
+                tasks = tasks.filter(t => t.timeWindow === state.dailySubFilter);
+            }
+            return tasks;
+        }
+
+        function renderProgressSummary() {
+            const currentTasks = getFilteredTasks();
+            const total = currentTasks.length;
+            const completed = currentTasks.filter(t => t.completed).length;
+            const percentage = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+            document.getElementById('completedCount').textContent = completed;
+            document.getElementById('totalCount').textContent = total;
+            document.getElementById('progressPercentText').textContent = `${percentage}%`;
+            
+            const badgeEl = document.getElementById('completionBadge');
+            badgeEl.textContent = `${percentage}% Done`;
+            
+            document.getElementById('progressBarFill').style.width = `${percentage}%`;
+
+            // Update RPG Header
+            document.getElementById('userRankBadge').textContent = getRankTitle(state.level);
+            document.getElementById('xpLevelText').textContent = `Level ${state.level}`;
+            const needed = getXpForNextLevel(state.level);
+            document.getElementById('xpProgressText').textContent = `${state.xp} / ${needed} XP`;
+            document.getElementById('xpBarFill').style.width = `${Math.min(100, Math.round((state.xp / needed) * 100))}%`;
+            document.getElementById('freezeCountText').textContent = `${state.streakFreezes} Freezes`;
+        }
+
+        function renderTaskColumns() {
+            const tasks = getFilteredTasks();
+            const todoTasks = tasks.filter(t => !t.completed);
+            const doneTasks = tasks.filter(t => t.completed);
+
+            document.getElementById('todoBadge').textContent = todoTasks.length;
+            document.getElementById('doneBadge').textContent = doneTasks.length;
+
+            const todoContainer = document.getElementById('todoContainer');
+            const doneContainer = document.getElementById('doneContainer');
+
+            if (todoTasks.length === 0) {
+                todoContainer.innerHTML = `
+                    <div class="flex-1 flex flex-col items-center justify-center p-8 text-center rounded-xl border border-dashed border-slate-800/80 bg-slate-900/30 my-auto">
+                        <div class="w-12 h-12 rounded-full bg-emerald-500/10 text-emerald-400 flex items-center justify-center mb-3">
+                            <i data-lucide="party-popper" class="w-6 h-6"></i>
+                        </div>
+                        <p class="text-slate-300 font-semibold text-sm">All caught up!</p>
+                        <p class="text-xs text-slate-500 mt-1">No pending tasks found for this view.</p>
+                    </div>
+                `;
+            } else {
+                todoContainer.innerHTML = todoTasks.map(t => createTaskCardMarkup(t)).join('');
+            }
+
+            if (doneTasks.length === 0) {
+                doneContainer.innerHTML = `
+                    <div class="flex-1 flex flex-col items-center justify-center p-8 text-center rounded-xl border border-dashed border-slate-800/80 bg-slate-900/30 my-auto">
+                        <div class="w-12 h-12 rounded-full bg-slate-800/80 text-slate-500 flex items-center justify-center mb-3">
+                            <i data-lucide="check-circle" class="w-6 h-6"></i>
+                        </div>
+                        <p class="text-slate-400 font-medium text-sm">Nothing completed yet</p>
+                        <p class="text-xs text-slate-500 mt-1">Check off items on the left to move them here.</p>
+                    </div>
+                `;
+            } else {
+                doneContainer.innerHTML = doneTasks.map(t => createTaskCardMarkup(t)).join('');
+            }
+        }
+
+        function createTaskCardMarkup(task) {
+            const isDone = task.completed;
+            const windowStatus = getTimeWindowStatus(task);
+            const streakInfo = getStreakBadgeInfo(task.streak);
+
+            const categoryColors = {
+                Health: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
+                Work: 'bg-brand-500/10 text-brand-400 border-brand-500/20',
+                Personal: 'bg-purple-500/10 text-purple-400 border-purple-500/20',
+                Finance: 'bg-amber-500/10 text-amber-400 border-amber-500/20'
+            };
+            const catClass = categoryColors[task.category] || 'bg-slate-800 text-slate-300 border-slate-700';
+
+            let windowBadgeHtml = '';
+            if (task.timeframe === 'weekly' && task.weeklyDays && task.weeklyDays.length > 0) {
+                windowBadgeHtml = `
+                    <span class="text-[10px] px-2 py-0.5 rounded-md font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center gap-1">
+                        <i data-lucide="calendar" class="w-3 h-3 text-emerald-400"></i>
+                        ${task.weeklyDays.join(', ')}
+                    </span>
+                `;
+            } else if (task.timeframe === 'daily' && task.timeWindow && task.timeWindow !== 'Anytime') {
+                if (windowStatus === 'closed' && !isDone) {
+                    windowBadgeHtml = `
+                        <span class="text-[10px] px-2 py-0.5 rounded-md font-bold bg-red-500/10 text-red-400 border border-red-500/30 flex items-center gap-1">
+                            <i data-lucide="clock-4" class="w-3 h-3 text-red-400"></i>
+                            Window Closed
+                        </span>
+                    `;
+                } else if (windowStatus === 'upcoming' && !isDone) {
+                    windowBadgeHtml = `
+                        <span class="text-[10px] px-2 py-0.5 rounded-md font-medium bg-slate-800 text-slate-400 border border-slate-700 flex items-center gap-1">
+                            <i data-lucide="moon" class="w-3 h-3 text-indigo-400"></i>
+                            PM Window (Starts 12P)
+                        </span>
+                    `;
+                } else if (task.timeWindow === 'AM') {
+                    windowBadgeHtml = `
+                        <span class="text-[10px] px-2 py-0.5 rounded-md font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20 flex items-center gap-1">
+                            <i data-lucide="sun-medium" class="w-3 h-3"></i>
+                            AM Window
+                        </span>
+                    `;
+                } else if (task.timeWindow === 'PM') {
+                    windowBadgeHtml = `
+                        <span class="text-[10px] px-2 py-0.5 rounded-md font-semibold bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 flex items-center gap-1">
+                            <i data-lucide="moon" class="w-3 h-3"></i>
+                            PM Window
+                        </span>
+                    `;
+                }
+            }
+
+            const unitStr = task.timeframe === 'daily' ? 'Day' : task.timeframe === 'weekly' ? 'Wk' : task.timeframe === 'monthly' ? 'Mo' : 'Yr';
+
+            return `
+                <div class="task-card group p-4 rounded-xl border ${isDone ? 'bg-slate-900/40 border-slate-800/60 opacity-80' : windowStatus === 'closed' ? 'bg-red-950/10 border-red-900/30' : 'bg-slate-800/60 border-slate-700/60 hover:border-slate-600'} flex items-start gap-3.5 shadow-sm">
+                    <button 
+                        onclick="toggleTaskCompletion('${task.id}')"
+                        class="check-anim mt-0.5 flex-shrink-0 w-6 h-6 rounded-lg border ${isDone ? 'bg-emerald-500 border-emerald-400 text-slate-950' : 'border-slate-600 hover:border-brand-400 bg-slate-900/60 text-transparent'} flex items-center justify-center focus:outline-none"
+                    >
+                        <i data-lucide="check" class="w-4 h-4 stroke-[3]"></i>
+                    </button>
+
+                    <div class="flex-1 min-w-0 space-y-2">
+                        <div class="flex items-start justify-between gap-2">
+                            <h3 class="font-semibold text-sm ${isDone ? 'line-through text-slate-400' : 'text-slate-100'} leading-snug break-words">
+                                ${escapeHtml(task.title)}
+                            </h3>
+                            <button 
+                                onclick="deleteTask('${task.id}')"
+                                class="text-slate-500 hover:text-red-400 p-1 rounded-lg opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity hover:bg-slate-800"
+                            >
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+                            <span class="text-[10px] px-2 py-0.5 rounded-md border font-medium ${catClass}">
+                                ${escapeHtml(task.category)}
+                            </span>
+                            ${windowBadgeHtml}
+                            <div class="flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-md border shadow-sm ${streakInfo.class}" title="${streakInfo.name}">
+                                <i data-lucide="${streakInfo.icon}" class="w-3 h-3"></i>
+                                <span>${task.streak || 0} ${unitStr} Streak</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderStreakLegendList() {
+            const listEl = document.getElementById('streakTierLegendList');
+            if (!listEl) return;
+            listEl.innerHTML = STREAK_TIERS.map(tier => `
+                <div class="flex items-center justify-between p-2.5 rounded-xl border border-slate-800 bg-slate-950/60">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <div class="px-2.5 py-1 rounded-lg text-xs flex items-center gap-1 border ${tier.class}">
+                            <i data-lucide="${tier.min >= 365 ? 'crown' : 'flame'}" class="w-3.5 h-3.5"></i>
+                            <span>${tier.min}${tier.max < 9999 ? '-' + tier.max : '+'} Days</span>
+                        </div>
+                        <span class="font-semibold text-slate-200 text-xs truncate">${tier.name}</span>
+                    </div>
+                    <span class="text-[10px] text-slate-500 font-mono">Tier ${tier.level}</span>
+                </div>
+            `).join('');
+        }
+
+        function renderHeatmapGrid() {
+            const grid = document.getElementById('heatmapGrid');
+            if (!grid) return;
+
+            const days = 364; // 52 weeks
+            const today = new Date();
+            let html = '';
+
+            for (let i = days; i >= 0; i--) {
+                const d = new Date(today);
+                d.setDate(d.getDate() - i);
+                const dateKey = d.toISOString().split('T')[0];
+                const count = state.historyGrid[dateKey] || 0;
+
+                let bg = 'bg-slate-800/60';
+                if (count >= 1 && count <= 2) bg = 'bg-emerald-900/60';
+                else if (count >= 3 && count <= 4) bg = 'bg-emerald-700';
+                else if (count >= 5 && count <= 6) bg = 'bg-emerald-500';
+                else if (count >= 7) bg = 'bg-emerald-300';
+
+                html += `<div class="heatmap-cell w-3 h-3 rounded-sm ${bg}" title="${dateKey}: ${count} task(s) completed"></div>`;
+            }
+
+            grid.innerHTML = html;
+        }
+
+        function escapeHtml(str) {
+            return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+        }
+
+        /* ==========================================================================
+           7. Event Handlers & Export Tools
+           ========================================================================== */
+
+        function setupEventListeners() {
+            // View Navigation Tabs
+            document.querySelectorAll('.view-tab-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const targetView = e.currentTarget.getAttribute('data-view');
+                    if (targetView && state.currentView !== targetView) {
+                        state.currentView = targetView;
+                        saveState();
+                        render();
+                    }
+                });
+            });
+
+            // Daily Sub-Filters
+            document.querySelectorAll('.daily-subfilter-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const filter = e.currentTarget.getAttribute('data-filter');
+                    if (filter) {
+                        state.dailySubFilter = filter;
+                        saveState();
+                        render();
+                    }
+                });
+            });
+
+            // Theme Dropdown Menu
+            const themeBtn = document.getElementById('themeMenuBtn');
+            const themeDropdown = document.getElementById('themeDropdown');
+            themeBtn.addEventListener('click', () => themeDropdown.classList.toggle('hidden'));
+
+            document.querySelectorAll('.theme-option').forEach(opt => {
+                opt.addEventListener('click', (e) => {
+                    const theme = e.currentTarget.getAttribute('data-theme');
+                    applyTheme(theme);
+                    saveState();
+                    themeDropdown.classList.add('hidden');
+                });
+            });
+
+            // Collapsible Heatmap Toggle
+            document.getElementById('toggleHeatmapBtn').addEventListener('click', () => {
+                const hm = document.getElementById('heatmapContainer');
+                hm.classList.toggle('hidden');
+            });
+
+            // Tools Modal & Notifications
+            const toolsModal = document.getElementById('toolsModal');
+            const toolsCard = document.getElementById('toolsCard');
+            document.getElementById('openToolsModalBtn').addEventListener('click', () => {
+                toolsModal.classList.remove('hidden');
+                setTimeout(() => {
+                    toolsModal.classList.remove('opacity-0');
+                    toolsCard.classList.remove('scale-95');
+                }, 10);
+            });
+            const closeTools = () => {
+                toolsModal.classList.add('opacity-0');
+                toolsCard.classList.add('scale-95');
+                setTimeout(() => toolsModal.classList.add('hidden'), 200);
+            };
+            document.getElementById('closeToolsModalBtn').addEventListener('click', closeTools);
+            document.getElementById('closeToolsModalBtn2').addEventListener('click', closeTools);
+
+            document.getElementById('toggleNotificationsBtn').addEventListener('click', () => {
+                if (!("Notification" in window)) {
+                    showToast("Desktop notifications not supported on this browser.");
+                    return;
+                }
+                Notification.requestPermission().then(permission => {
+                    if (permission === 'granted') {
+                        state.notificationsEnabled = true;
+                        saveState();
+                        showToast("Notifications enabled!");
+                    } else {
+                        showToast("Notification permission denied.");
+                    }
+                });
+            });
+
+            // Export JSON & CSV
+            document.getElementById('exportJsonBtn').addEventListener('click', () => {
+                const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state, null, 2));
+                const dlAnchor = document.createElement('a');
+                dlAnchor.setAttribute("href", dataStr);
+                dlAnchor.setAttribute("download", `taskflow_backup_${new Date().toISOString().split('T')[0]}.json`);
+                document.body.appendChild(dlAnchor);
+                dlAnchor.click();
+                dlAnchor.remove();
+            });
+
+            document.getElementById('exportCsvBtn').addEventListener('click', () => {
+                let csv = 'ID,Title,Timeframe,TimeWindow,Category,Completed,Streak,TotalCompletions\n';
+                state.tasks.forEach(t => {
+                    csv += `"${t.id}","${t.title}","${t.timeframe}","${t.timeWindow}","${t.category}",${t.completed},${t.streak},${t.totalCompletions}\n`;
+                });
+                const dlAnchor = document.createElement('a');
+                dlAnchor.setAttribute("href", 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv));
+                dlAnchor.setAttribute("download", `taskflow_export_${new Date().toISOString().split('T')[0]}.csv`);
+                document.body.appendChild(dlAnchor);
+                dlAnchor.click();
+                dlAnchor.remove();
+            });
+
+            // Import JSON Backup
+            const fileInput = document.getElementById('importJsonInput');
+            document.getElementById('triggerImportBtn').addEventListener('click', () => fileInput.click());
+            fileInput.addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    try {
+                        const imported = JSON.parse(event.target.result);
+                        if (imported.tasks && Array.isArray(imported.tasks)) {
+                            state = { ...state, ...imported };
+                            saveState();
+                            render();
+                            showToast("Backup restored successfully!");
+                            closeTools();
+                        }
+                    } catch (err) {
+                        showToast("Error importing JSON backup file.");
+                    }
+                };
+                reader.readAsText(file);
+            });
+
+            // Add Task Modal Elements
+            const modal = document.getElementById('addTaskModal');
+            const modalCard = document.getElementById('modalCard');
+            const openBtn = document.getElementById('openAddTaskModalBtn');
+            const closeBtn = document.getElementById('closeModalBtn');
+            const cancelBtn = document.getElementById('cancelModalBtn');
+            const timeframeSelect = document.getElementById('taskTimeframe');
+            const timeWindowGroup = document.getElementById('timeWindowSelectorGroup');
+            const weeklyDaysGroup = document.getElementById('weeklyDaysSelectorGroup');
+
+            function updateModalTimeframeGroups() {
+                if (timeframeSelect.value === 'daily') {
+                    timeWindowGroup.classList.remove('hidden');
+                    weeklyDaysGroup.classList.add('hidden');
+                } else if (timeframeSelect.value === 'weekly') {
+                    timeWindowGroup.classList.add('hidden');
+                    weeklyDaysGroup.classList.remove('hidden');
+                } else {
+                    timeWindowGroup.classList.add('hidden');
+                    weeklyDaysGroup.classList.add('hidden');
+                }
+            }
+
+            function openModal() {
+                timeframeSelect.value = state.currentView;
+                updateModalTimeframeGroups();
+
+                modal.classList.remove('hidden');
+                setTimeout(() => {
+                    modal.classList.remove('opacity-0');
+                    modalCard.classList.remove('scale-95');
+                    document.getElementById('taskTitle').focus();
+                }, 10);
+            }
+
+            function closeModal() {
+                modal.classList.add('opacity-0');
+                modalCard.classList.add('scale-95');
+                setTimeout(() => {
+                    modal.classList.add('hidden');
+                    document.getElementById('addTaskForm').reset();
+                }, 200);
+            }
+
+            timeframeSelect.addEventListener('change', updateModalTimeframeGroups);
+
+            openBtn.addEventListener('click', openModal);
+            closeBtn.addEventListener('click', closeModal);
+            cancelBtn.addEventListener('click', closeModal);
+
+            document.getElementById('addTaskForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const title = document.getElementById('taskTitle').value;
+                const timeframe = timeframeSelect.value;
+                const windowEl = document.querySelector('input[name="timeWindow"]:checked');
+                const categoryEl = document.querySelector('input[name="category"]:checked');
+                const weeklyDaysEls = document.querySelectorAll('input[name="weeklyDays"]:checked');
+                const weeklyDays = Array.from(weeklyDaysEls).map(el => el.value);
+
+                if (title) {
+                    addNewTask(
+                        title, 
+                        timeframe, 
+                        windowEl ? windowEl.value : 'Anytime', 
+                        categoryEl ? categoryEl.value : 'Personal',
+                        weeklyDays
+                    );
+                    closeModal();
+                }
+            });
+
+            // Streak Legend Modal
+            const legendModal = document.getElementById('streakLegendModal');
+            const legendCard = document.getElementById('streakLegendCard');
+            document.getElementById('openStreakLegendBtn').addEventListener('click', () => {
+                legendModal.classList.remove('hidden');
+                setTimeout(() => {
+                    legendModal.classList.remove('opacity-0');
+                    legendCard.classList.remove('scale-95');
+                }, 10);
+            });
+            const closeLegend = () => {
+                legendModal.classList.add('opacity-0');
+                legendCard.classList.add('scale-95');
+                setTimeout(() => legendModal.classList.add('hidden'), 200);
+            };
+            document.getElementById('closeStreakLegendBtn').addEventListener('click', closeLegend);
+            document.getElementById('closeStreakLegendBtn2').addEventListener('click', closeLegend);
+
+            document.getElementById('resetDemoBtn').addEventListener('click', () => {
+                if (confirm("Reset back to initial demo state?")) {
+                    loadDefaults(getPeriodKeys());
+                    saveState();
+                    render();
+                    showToast("Demo data restored!");
+                }
+            });
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMessage').textContent = message;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            if (window.toastTimeout) clearTimeout(window.toastTimeout);
+            window.toastTimeout = setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
