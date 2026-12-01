@@ -229,11 +229,11 @@
         .heatmap-cell:hover { transform: scale(1.3); filter: brightness(1.2); z-index: 10; }
     </style>
 </head>
-<body class="min-h-screen flex flex-col justify-between selection:bg-brand-500 selection:text-white">
+<body class="min-h-screen lg:h-screen lg:overflow-hidden flex flex-col selection:bg-brand-500 selection:text-white">
 
     <!-- Navigation Header -->
-    <header class="border-b border-slate-800/80 bg-slate-900/90 backdrop-blur-md sticky top-0 z-40">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+    <header class="mx-3 sm:mx-4 mt-3 rounded-2xl border border-slate-800/80 bg-slate-900/60 relative z-40">
+        <div class="px-2 py-2 flex items-center justify-between gap-2 flex-wrap">
             
             <!-- Brand & RPG Rank Badge -->
             <div class="flex items-center space-x-3">
@@ -250,7 +250,7 @@
             </div>
 
             <!-- RPG XP Level Progress Bar -->
-            <div class="hidden lg:flex items-center gap-3 bg-slate-950/60 px-4 py-2 rounded-2xl border border-slate-800 flex-1 max-w-xs">
+            <div class="hidden md:flex items-center gap-3 bg-slate-950/60 px-4 py-2 rounded-2xl border border-slate-800 flex-1 min-w-0">
                 <div class="flex flex-col flex-1">
                     <div class="flex justify-between items-center text-[11px] font-bold mb-1">
                         <span id="xpLevelText" class="text-amber-400">Level 1</span>
@@ -314,7 +314,7 @@
                 </button>
 
                 <!-- New Task Button -->
-                <button id="openAddTaskModalBtn" class="bg-brand-600 hover:bg-brand-500 active:bg-brand-700 text-white font-medium px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-xl text-sm flex items-center gap-2 transition shadow-lg shadow-brand-600/20">
+                <button id="openAddTaskModalBtn" class="bg-brand-600 hover:bg-brand-500 active:bg-brand-700 text-white font-semibold px-3 py-1.5 rounded-xl text-xs flex items-center gap-1.5 transition shadow-lg shadow-brand-600/20">
                     <i data-lucide="plus" class="w-4 h-4"></i>
                     <span class="hidden xs:inline">New Task</span>
                 </button>
@@ -322,11 +322,11 @@
         </div>
     </header>
 
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 w-full flex flex-col gap-6">
+    <main class="relative px-3 sm:px-4 py-3 flex-1 min-h-0 w-full flex flex-col gap-3">
 
         <!-- Timeframe Tabs & Rollover Banner -->
-        <section class="flex flex-col sm:flex-row gap-4 items-stretch sm:items-center justify-between border-b border-slate-800/80 pb-4">
-            <nav class="flex space-x-1 bg-slate-900/90 p-1.5 rounded-2xl border border-slate-800/80 self-start sm:self-auto overflow-x-auto max-w-full">
+        <section class="relative z-20 flex flex-wrap items-center justify-between gap-2 bg-slate-900/60 rounded-2xl border border-slate-800/80 p-2">
+            <nav class="flex space-x-1 overflow-x-auto max-w-full">
                 <button data-view="daily" class="view-tab-btn px-4 py-2 text-sm font-semibold rounded-xl transition flex items-center gap-2 text-white bg-slate-800 shadow-sm">
                     <i data-lucide="sun" class="w-4 h-4 text-amber-400"></i>
                     <span>Daily</span>
@@ -349,7 +349,33 @@
                 </button>
             </nav>
 
-            <div class="flex items-center gap-3 self-end sm:self-auto text-xs text-slate-400">
+            <!-- Daily Sub-Category Filters (AM / PM / Anytime) -->
+            <div id="dailySubFiltersContainer" class="flex items-center gap-1">
+                <button data-filter="all" class="daily-subfilter-btn px-3 py-1.5 text-xs font-semibold rounded-xl transition bg-slate-800 text-white border border-slate-700">All</button>
+                <button data-filter="AM" class="daily-subfilter-btn px-3 py-1.5 text-xs font-semibold rounded-xl transition text-slate-400 hover:text-white hover:bg-slate-800/50">
+                    <i data-lucide="sun-medium" class="w-3.5 h-3.5 inline mr-1 text-amber-400"></i>AM
+                </button>
+                <button data-filter="PM" class="daily-subfilter-btn px-3 py-1.5 text-xs font-semibold rounded-xl transition text-slate-400 hover:text-white hover:bg-slate-800/50">
+                    <i data-lucide="moon" class="w-3.5 h-3.5 inline mr-1 text-indigo-400"></i>PM
+                </button>
+                <button data-filter="Anytime" class="daily-subfilter-btn px-3 py-1.5 text-xs font-semibold rounded-xl transition text-slate-400 hover:text-white hover:bg-slate-800/50">
+                    <i data-lucide="infinity" class="w-3.5 h-3.5 inline mr-1 text-emerald-400"></i>Anytime
+                </button>
+            </div>
+
+            <!-- Progress bar fills the free space in the toolbar -->
+            <div class="flex items-center gap-3 flex-1 min-w-[240px] px-3 py-1.5 rounded-xl bg-slate-950/60 border border-slate-800">
+                <span id="progressTitle" class="hidden xl:inline text-[11px] font-semibold uppercase tracking-wider text-slate-400 whitespace-nowrap">Daily Completion Rate</span>
+                <span class="text-xs font-extrabold text-white whitespace-nowrap"><span id="completedCount">0</span><span class="text-slate-500 font-normal"> / </span><span id="totalCount">0</span> <span class="text-slate-400 font-normal">done</span></span>
+                <div class="flex-1 h-2.5 bg-slate-800 rounded-full overflow-hidden border border-slate-700/50">
+                    <div id="progressBarFill" class="h-full bg-gradient-to-r from-brand-500 to-emerald-400 rounded-full transition-all duration-500 ease-out" style="width: 0%"></div>
+                </div>
+                <span id="progressPercentText" class="text-xs font-semibold text-brand-400 w-9 text-right">0%</span>
+                <span id="completionBadge" class="hidden 2xl:inline text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">0% Done</span>
+            </div>
+
+            <div class="flex items-center gap-2 text-xs text-slate-400">
+
                 <button id="toggleHeatmapBtn" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition font-semibold">
                     <i data-lucide="layout-grid" class="w-3.5 h-3.5 text-emerald-400"></i>
                     <span>Habit Heatmap</span>
@@ -363,7 +389,7 @@
         </section>
 
         <!-- GitHub-Style Habit Heatmap Section (Collapsible) -->
-        <section id="heatmapContainer" class="hidden bg-slate-900/90 p-5 rounded-2xl border border-slate-800 shadow-xl space-y-3">
+        <section id="heatmapContainer" class="hidden absolute left-3 right-3 top-16 z-30 bg-slate-900 p-5 rounded-2xl border border-slate-800 shadow-2xl space-y-3">
             <div class="flex items-center justify-between">
                 <div class="flex items-center gap-2">
                     <i data-lucide="activity" class="w-5 h-5 text-emerald-400"></i>
@@ -388,69 +414,61 @@
             </div>
         </section>
 
-        <!-- Daily View Sub-Category Filters (AM / PM / Anytime) -->
-        <section id="dailySubFiltersContainer" class="flex flex-wrap items-center justify-between gap-3 bg-slate-900/60 p-3 rounded-2xl border border-slate-800/80">
-            <div class="flex items-center gap-2">
-                <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider pl-1">Daily Sub-Category:</span>
-                <div class="flex space-x-1">
-                    <button data-filter="all" class="daily-subfilter-btn px-3 py-1.5 text-xs font-semibold rounded-xl transition bg-slate-800 text-white border border-slate-700">
-                        All
-                    </button>
-                    <button data-filter="AM" class="daily-subfilter-btn px-3 py-1.5 text-xs font-semibold rounded-xl transition text-slate-400 hover:text-white hover:bg-slate-800/50">
-                        <i data-lucide="sun-medium" class="w-3.5 h-3.5 inline mr-1 text-amber-400"></i>AM Window (12A-12P)
-                    </button>
-                    <button data-filter="PM" class="daily-subfilter-btn px-3 py-1.5 text-xs font-semibold rounded-xl transition text-slate-400 hover:text-white hover:bg-slate-800/50">
-                        <i data-lucide="moon" class="w-3.5 h-3.5 inline mr-1 text-indigo-400"></i>PM Window (12P-12A)
-                    </button>
-                    <button data-filter="Anytime" class="daily-subfilter-btn px-3 py-1.5 text-xs font-semibold rounded-xl transition text-slate-400 hover:text-white hover:bg-slate-800/50">
-                        <i data-lucide="infinity" class="w-3.5 h-3.5 inline mr-1 text-emerald-400"></i>Anytime
-                    </button>
-                </div>
-            </div>
-
-            <div id="subfilterStatusHint" class="text-xs text-slate-400 flex items-center gap-1.5">
-                <i data-lucide="zap" class="w-3.5 h-3.5 text-amber-400"></i>
-                <span>Complete on-time window tasks for +25 Bonus XP!</span>
-            </div>
-        </section>
-
-        <!-- Progress Overview Banner -->
-        <section class="bg-gradient-to-r from-slate-900 via-slate-900 to-slate-800/90 rounded-2xl p-5 border border-slate-800 shadow-xl relative overflow-hidden">
-            <div class="absolute top-0 right-0 transform translate-x-8 -translate-y-8 w-48 h-48 bg-brand-500/10 rounded-full blur-3xl pointer-events-none"></div>
-            
-            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 relative z-10">
-                <div class="space-y-1">
+        <div class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-3">
+        <!-- Weekly Planner: Calendar + Day Details -->
+        <section id="plannerSection" class="contents">
+            <div class="lg:col-span-8 min-h-[420px] lg:min-h-0 flex flex-col bg-slate-900/60 rounded-2xl border border-slate-800/80 p-3 sm:p-4">
+                <div class="flex items-center justify-between mb-3 gap-2">
                     <div class="flex items-center gap-2">
-                        <span id="progressTitle" class="text-sm font-semibold uppercase tracking-wider text-slate-400">Daily Completion Rate</span>
-                        <span id="completionBadge" class="text-xs px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">0% Done</span>
+                        <i data-lucide="calendar" class="w-5 h-5 text-brand-400"></i>
+                        <h2 id="plannerMonthLabel" class="font-bold text-slate-100 text-base">Planner</h2>
                     </div>
-                    <div class="text-2xl sm:text-3xl font-extrabold text-white flex items-baseline gap-2">
-                        <span id="completedCount">0</span>
-                        <span class="text-slate-500 text-lg font-normal">of</span>
-                        <span id="totalCount">0</span>
-                        <span class="text-slate-400 text-base font-normal">Tasks Finished</span>
+                    <span class="hidden xl:inline text-[11px] text-slate-500">Hover a day to preview &bull; click to open &bull; right-click to add a task</span>
+                    <div class="flex items-center gap-1.5">
+                        <button onclick="plannerShift(-1)" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300" title="Previous month"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+                        <button onclick="plannerGoToday()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200">Today</button>
+                        <button onclick="plannerShift(1)" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300" title="Next month"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
                     </div>
                 </div>
+                <div class="grid grid-cols-7 gap-1.5 mb-1.5 text-center text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    <div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div><div>Sun</div>
+                </div>
+                <div id="plannerGrid" class="flex-1 min-h-0 grid grid-cols-7 auto-rows-fr gap-1.5"></div>
+            </div>
 
-                <!-- Custom Progress Bar -->
-                <div class="w-full md:w-72 space-y-2">
-                    <div class="flex justify-between text-xs font-semibold">
-                        <span class="text-slate-400">Progress</span>
-                        <span id="progressPercentText" class="text-brand-400">0%</span>
+            <div id="dayPopover" class="hidden fixed z-50 w-80 max-h-[80vh] overflow-y-auto bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl p-3 space-y-3" onmouseenter="dayPopoverEnter()" onmouseleave="dayHoverLeave()">
+                <div class="flex items-start justify-between gap-2 pb-2 border-b border-slate-800/60">
+                    <div class="min-w-0">
+                        <h2 id="plannerDayTitle" class="font-bold text-slate-100 text-base">Select a day</h2>
+                        <p id="plannerDaySubtitle" class="text-xs text-slate-500"></p>
                     </div>
-                    <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden p-0.5 border border-slate-700/50">
-                        <div id="progressBarFill" class="h-full bg-gradient-to-r from-brand-500 to-emerald-400 rounded-full transition-all duration-500 ease-out" style="width: 0%"></div>
-                    </div>
+                    <button onclick="toggleQuickAdd()" class="flex-shrink-0 flex items-center gap-1 px-2 py-1 rounded-lg bg-brand-600 hover:bg-brand-500 text-white text-[11px] font-semibold transition"><i data-lucide="plus" class="w-3.5 h-3.5"></i>Add task</button>
                 </div>
+                <form id="quickAddForm" class="hidden space-y-2 p-2 rounded-xl border border-brand-500/40 bg-slate-950/60" onsubmit="submitQuickAdd(event)">
+                    <input id="quickAddTitle" required maxlength="80" placeholder="Task name" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-brand-500">
+                    <input id="quickAddDesc" maxlength="200" placeholder="Short description (optional)" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-brand-500">
+                    <div class="flex items-center gap-2">
+                        <select id="quickAddCategory" class="flex-1 bg-slate-950 border border-slate-800 rounded-lg px-2 py-1.5 text-xs text-white focus:outline-none focus:border-brand-500">
+                            <option>Personal</option><option>Health</option><option>Work</option><option>Finance</option>
+                        </select>
+                        <button type="submit" class="px-3 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-500 text-white text-xs font-semibold">Add</button>
+                        <button type="button" onclick="toggleQuickAdd(false)" class="px-2 py-1.5 rounded-lg text-xs text-slate-400 hover:text-white hover:bg-slate-800">Cancel</button>
+                    </div>
+                </form>
+                <div id="plannerDayTasks" class="space-y-2.5"></div>
+                <details class="group rounded-xl border border-slate-800 bg-slate-950/40" id="plannerAssignDetails" ontoggle="planner.assignOpen = this.open">
+                    <summary class="cursor-pointer select-none px-3 py-2 text-xs font-bold text-brand-400 uppercase tracking-wider">Assign tasks to this day</summary>
+                    <div id="plannerAssignList" class="p-3 pt-1 space-y-3"></div>
+                </details>
             </div>
         </section>
 
-        <!-- Task Columns Grid (To Do vs Done) -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 flex-1">
+        <!-- Task Columns (To Do vs Done), stacked -->
+        <div class="lg:col-span-4 min-h-0 flex flex-col gap-3">
             
             <!-- Column 1: TO DO -->
-            <div class="flex flex-col bg-slate-900/60 rounded-2xl border border-slate-800/80 p-4 sm:p-5 min-h-[380px]">
-                <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-800/60">
+            <div class="flex flex-col flex-1 min-h-[200px] lg:min-h-0 bg-slate-900/60 rounded-2xl border border-slate-800/80 p-3 sm:p-4">
+                <div class="flex items-center justify-between mb-2 pb-2 border-b border-slate-800/60">
                     <div class="flex items-center gap-2.5">
                         <div class="w-3 h-3 rounded-full bg-amber-400"></div>
                         <h2 class="font-bold text-slate-200 text-base flex items-center gap-2">
@@ -462,14 +480,14 @@
                 </div>
 
                 <!-- To Do List Container -->
-                <div id="todoContainer" class="space-y-3 flex-1 flex flex-col">
+                <div id="todoContainer" class="space-y-2 flex-1 min-h-0 overflow-y-auto flex flex-col">
                     <!-- Dynamic Items Inject Here -->
                 </div>
             </div>
 
             <!-- Column 2: DONE -->
-            <div class="flex flex-col bg-slate-900/60 rounded-2xl border border-slate-800/80 p-4 sm:p-5 min-h-[380px]">
-                <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-800/60">
+            <div class="flex flex-col flex-1 min-h-[200px] lg:min-h-0 bg-slate-900/60 rounded-2xl border border-slate-800/80 p-3 sm:p-4">
+                <div class="flex items-center justify-between mb-2 pb-2 border-b border-slate-800/60">
                     <div class="flex items-center gap-2.5">
                         <div class="w-3 h-3 rounded-full bg-emerald-400"></div>
                         <h2 class="font-bold text-slate-200 text-base flex items-center gap-2">
@@ -481,16 +499,17 @@
                 </div>
 
                 <!-- Done List Container -->
-                <div id="doneContainer" class="space-y-3 flex-1 flex flex-col">
+                <div id="doneContainer" class="space-y-2 flex-1 min-h-0 overflow-y-auto flex flex-col">
                     <!-- Dynamic Items Inject Here -->
                 </div>
             </div>
 
         </div>
+        </div>
     </main>
 
     <!-- Footer -->
-    <footer class="border-t border-slate-800/80 py-4 text-center text-xs text-slate-500 mt-8">
+    <footer class="border-t border-slate-800/80 py-1.5 text-center text-xs text-slate-500">
         <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
             <p>TaskFlow Pro &copy; Automated Time-Windowed Habit Tracker & RPG Engine</p>
             <div class="flex items-center gap-4">
@@ -521,6 +540,11 @@
                 <div>
                     <label for="taskTitle" class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">Task Name *</label>
                     <input type="text" id="taskTitle" required placeholder="e.g. Morning Hydration, Review Budget..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition">
+                </div>
+
+                <div>
+                    <label for="taskDescription" class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">Short Description</label>
+                    <textarea id="taskDescription" rows="2" maxlength="200" placeholder="e.g. Rinse out, leave in for 2 minutes..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition resize-none"></textarea>
                 </div>
 
                 <div>
@@ -815,14 +839,43 @@
             },
             {
                 id: 'task-6',
-                title: 'Shampoo & Deep Conditioning Shower',
+                title: 'Shampoo Hair',
+                description: 'Shampoo only twice a week to avoid drying out hair.',
                 timeframe: 'weekly',
                 timeWindow: 'Anytime',
-                weeklyDays: ['Fri'],
+                weeklyDays: ['Mon', 'Thu'],
+                repeatDays: ['Mon', 'Thu'],
                 category: 'Personal',
                 completed: false,
                 streak: 8,
                 totalCompletions: 24,
+                lastCompletedPeriod: ''
+            },
+            {
+                id: 'task-7',
+                title: 'Condition Hair',
+                description: 'Part of the shower routine. Leave in for 2 minutes, then rinse.',
+                timeframe: 'daily',
+                timeWindow: 'Anytime',
+                repeatDays: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                category: 'Personal',
+                completed: false,
+                streak: 3,
+                totalCompletions: 10,
+                lastCompletedPeriod: ''
+            },
+            {
+                id: 'task-8',
+                title: 'Shave',
+                description: 'Once a week, after the shower while skin is soft.',
+                timeframe: 'weekly',
+                timeWindow: 'Anytime',
+                weeklyDays: ['Sun'],
+                repeatDays: ['Sun'],
+                category: 'Personal',
+                completed: false,
+                streak: 2,
+                totalCompletions: 6,
                 lastCompletedPeriod: ''
             }
         ];
@@ -961,7 +1014,13 @@
             if (saved) {
                 try {
                     const parsed = JSON.parse(saved);
-                    state.tasks = parsed.tasks || [];
+                    state.tasks = (parsed.tasks || []).map(t => ({
+                        ...t,
+                        description: t.description || '',
+                        repeatDays: t.repeatDays || (t.weeklyDays ? [...t.weeklyDays] : []),
+                        dates: t.dates || [],
+                        skipDates: t.skipDates || []
+                    }));
                     state.lastCheckPeriods = parsed.lastCheckPeriods || currentPeriods;
                     state.currentView = parsed.currentView || 'daily';
                     state.dailySubFilter = parsed.dailySubFilter || 'all';
@@ -1144,13 +1203,17 @@
                 }
             }
         }
-        function addNewTask(title, timeframe, timeWindow, category, weeklyDays = []) {
+        function addNewTask(title, timeframe, timeWindow, category, weeklyDays = [], description = '') {
             const newTask = {
                 id: 'task-' + Date.now(),
                 title: title.trim(),
+                description: description.trim(),
                 timeframe,
                 timeWindow: timeframe === 'daily' ? timeWindow : 'Anytime',
                 weeklyDays: timeframe === 'weekly' ? weeklyDays : [],
+                repeatDays: timeframe === 'weekly' ? [...weeklyDays] : [],
+                dates: [],
+                skipDates: [],
                 category,
                 completed: false,
                 streak: 0,
@@ -1179,7 +1242,7 @@
 
         function applyTheme(themeName) {
             state.activeTheme = themeName;
-            document.body.className = `min-h-screen flex flex-col justify-between selection:bg-brand-500 selection:text-white theme-${themeName}`;
+            document.body.className = `min-h-screen lg:h-screen lg:overflow-hidden flex flex-col selection:bg-brand-500 selection:text-white theme-${themeName}`;
         }
 
         /* ==========================================================================
@@ -1188,6 +1251,7 @@
 
         function render() {
             renderTabs();
+            renderPlanner();
             renderDailySubFilterBar();
             renderProgressSummary();
             renderTaskColumns();
@@ -1387,6 +1451,7 @@
                                 <i data-lucide="trash-2" class="w-4 h-4"></i>
                             </button>
                         </div>
+                        ${task.description ? `<p class="text-xs text-slate-400 break-words">${escapeHtml(task.description)}</p>` : ''}
 
                         <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
                             <span class="text-[10px] px-2 py-0.5 rounded-md border font-medium ${catClass}">
@@ -1446,6 +1511,283 @@
             grid.innerHTML = html;
         }
 
+        /* ==========================================================================
+           Planner (calendar scheduling)
+           ========================================================================== */
+
+        const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+        const CATEGORY_DOT = { Health: 'bg-emerald-400', Work: 'bg-brand-400', Personal: 'bg-purple-400', Finance: 'bg-amber-400' };
+        const planner = { month: null, selected: null, popKey: null, pinned: false, addMode: false, assignOpen: false, hideTimer: null };
+
+        function dateKey(d) {
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        function parseDateKey(key) {
+            const [y, m, d] = key.split('-').map(Number);
+            return new Date(y, m - 1, d);
+        }
+
+        function weekdayOf(d) {
+            return WEEKDAYS[(d.getDay() + 6) % 7];
+        }
+
+        function isScheduledOn(task, key) {
+            if ((task.skipDates || []).includes(key)) return false;
+            if ((task.dates || []).includes(key)) return true;
+            return (task.repeatDays || []).includes(weekdayOf(parseDateKey(key)));
+        }
+
+        function tasksOn(key) {
+            return state.tasks.filter(t => isScheduledOn(t, key));
+        }
+
+        function plannerShift(delta) {
+            planner.month = new Date(planner.month.getFullYear(), planner.month.getMonth() + delta, 1);
+            renderPlanner();
+        }
+
+        function plannerGoToday() {
+            const now = new Date();
+            planner.month = new Date(now.getFullYear(), now.getMonth(), 1);
+            planner.selected = dateKey(now);
+            renderPlanner();
+        }
+
+        function plannerSelectDay(key) {
+            planner.selected = key;
+            showDayPopover(key, { pin: true });
+            renderPlanner();
+            positionDayPopover();
+        }
+
+        function plannerAddAt(event, key) {
+            event.preventDefault();
+            planner.selected = key;
+            showDayPopover(key, { pin: true, add: true });
+            renderPlanner();
+            positionDayPopover();
+            document.getElementById('quickAddTitle').focus();
+        }
+
+        function showDayPopover(key, { pin = false, add = false } = {}) {
+            clearTimeout(planner.hideTimer);
+            planner.popKey = key;
+            planner.addMode = add;
+            if (pin) planner.pinned = true;
+            document.getElementById('dayPopover').classList.remove('hidden');
+            renderDayPopover();
+            positionDayPopover();
+        }
+
+        function hideDayPopover() {
+            planner.pinned = false;
+            planner.addMode = false;
+            document.getElementById('dayPopover').classList.add('hidden');
+        }
+
+        function dayHoverEnter(key) {
+            if (planner.pinned) return;
+            showDayPopover(key);
+        }
+
+        function dayHoverLeave() {
+            if (planner.pinned) return;
+            clearTimeout(planner.hideTimer);
+            planner.hideTimer = setTimeout(hideDayPopover, 200);
+        }
+
+        function dayPopoverEnter() {
+            clearTimeout(planner.hideTimer);
+        }
+
+        function positionDayPopover() {
+            const pop = document.getElementById('dayPopover');
+            const tile = document.querySelector(`[data-day="${planner.popKey}"]`);
+            if (!tile || pop.classList.contains('hidden')) return;
+            const r = tile.getBoundingClientRect();
+            const gap = 6;
+            const w = pop.offsetWidth;
+            const h = pop.offsetHeight;
+            let left = r.right + gap;
+            if (left + w > window.innerWidth - 8) left = Math.max(8, r.left - w - gap);
+            const top = Math.min(Math.max(8, r.top), Math.max(8, window.innerHeight - h - 8));
+            pop.style.left = `${left}px`;
+            pop.style.top = `${top}px`;
+        }
+
+        function toggleQuickAdd(force) {
+            planner.addMode = typeof force === 'boolean' ? force : !planner.addMode;
+            planner.pinned = planner.pinned || planner.addMode;
+            renderDayPopover();
+            positionDayPopover();
+            if (planner.addMode) document.getElementById('quickAddTitle').focus();
+        }
+
+        function submitQuickAdd(event) {
+            event.preventDefault();
+            const title = document.getElementById('quickAddTitle').value.trim();
+            if (!title) return;
+            state.tasks.unshift({
+                id: 'task-' + Date.now(),
+                title,
+                description: document.getElementById('quickAddDesc').value.trim(),
+                timeframe: 'daily',
+                timeWindow: 'Anytime',
+                weeklyDays: [],
+                repeatDays: [],
+                dates: [planner.popKey],
+                skipDates: [],
+                category: document.getElementById('quickAddCategory').value,
+                completed: false,
+                streak: 0,
+                totalCompletions: 0,
+                lastCompletedPeriod: ''
+            });
+            planner.addMode = false;
+            event.target.reset();
+            saveState();
+            render();
+            showToast(`Added "${title}"`);
+        }
+
+        function togglePlannerDate(taskId) {
+            const task = state.tasks.find(t => t.id === taskId);
+            if (!task || !planner.popKey) return;
+            const key = planner.popKey;
+            task.dates = task.dates || [];
+            task.skipDates = task.skipDates || [];
+
+            if (isScheduledOn(task, key)) {
+                task.dates = task.dates.filter(k => k !== key);
+                if ((task.repeatDays || []).includes(weekdayOf(parseDateKey(key)))) task.skipDates.push(key);
+            } else {
+                task.skipDates = task.skipDates.filter(k => k !== key);
+                if (!(task.repeatDays || []).includes(weekdayOf(parseDateKey(key)))) task.dates.push(key);
+            }
+            saveState();
+            renderPlanner();
+        }
+
+        function togglePlannerRepeat(taskId, day) {
+            const task = state.tasks.find(t => t.id === taskId);
+            if (!task) return;
+            const days = task.repeatDays || [];
+            task.repeatDays = days.includes(day) ? days.filter(d => d !== day) : [...days, day];
+            if (task.timeframe === 'weekly') task.weeklyDays = [...task.repeatDays];
+            saveState();
+            render();
+        }
+
+        function editTaskDescription(taskId) {
+            const task = state.tasks.find(t => t.id === taskId);
+            if (!task) return;
+            const next = prompt(`Short description for "${task.title}":`, task.description || '');
+            if (next === null) return;
+            task.description = next.trim().slice(0, 200);
+            saveState();
+            render();
+        }
+
+        function renderPlanner() {
+            const grid = document.getElementById('plannerGrid');
+            if (!grid) return;
+            const now = new Date();
+            const todayKey = dateKey(now);
+            if (!planner.month) planner.month = new Date(now.getFullYear(), now.getMonth(), 1);
+            if (!planner.selected) planner.selected = todayKey;
+
+            const year = planner.month.getFullYear();
+            const month = planner.month.getMonth();
+            document.getElementById('plannerMonthLabel').textContent =
+                planner.month.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+
+            const offset = (new Date(year, month, 1).getDay() + 6) % 7;
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            let html = '';
+            for (let i = 0; i < offset; i++) html += '<div></div>';
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const key = dateKey(new Date(year, month, day));
+                const items = tasksOn(key);
+                const isSelected = key === planner.selected;
+                const isToday = key === todayKey;
+                const dots = items.slice(0, 4).map(t => `<span class="w-1.5 h-1.5 rounded-full ${CATEGORY_DOT[t.category] || 'bg-slate-400'}"></span>`).join('');
+                html += `
+                    <button data-day="${key}" onclick="plannerSelectDay('${key}')" onmouseenter="dayHoverEnter('${key}')" onmouseleave="dayHoverLeave()" oncontextmenu="plannerAddAt(event, '${key}')" class="min-h-[40px] rounded-xl border p-1.5 flex flex-col items-start justify-between text-left transition ${isSelected ? 'bg-brand-500/20 border-brand-500' : 'bg-slate-800/50 border-slate-700/60 hover:border-slate-500'} ${isToday ? 'ring-1 ring-amber-400/70' : ''}">
+                        <span class="text-xs font-bold ${isToday ? 'text-amber-300' : 'text-slate-200'}">${day}</span>
+                        <span class="flex items-center gap-1 flex-wrap">
+                            ${dots}
+                            ${items.length > 4 ? `<span class="text-[9px] text-slate-400">+${items.length - 4}</span>` : ''}
+                        </span>
+                    </button>`;
+            }
+            grid.innerHTML = html;
+
+            const pop = document.getElementById('dayPopover');
+            if (!pop.classList.contains('hidden')) {
+                if (document.querySelector(`[data-day="${planner.popKey}"]`)) {
+                    renderDayPopover();
+                    positionDayPopover();
+                } else {
+                    hideDayPopover();
+                }
+            }
+        }
+
+        function renderDayPopover() {
+            const todayKey = dateKey(new Date());
+            const selDate = parseDateKey(planner.popKey);
+            const dayTasks = tasksOn(planner.popKey);
+            const isToday = planner.popKey === todayKey;
+            document.getElementById('quickAddForm').classList.toggle('hidden', !planner.addMode);
+            document.getElementById('plannerAssignDetails').open = planner.assignOpen;
+            document.getElementById('plannerDayTitle').textContent =
+                selDate.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+            document.getElementById('plannerDaySubtitle').textContent =
+                dayTasks.length ? `${dayTasks.length} task${dayTasks.length === 1 ? '' : 's'} planned` : 'Nothing planned';
+
+            document.getElementById('plannerDayTasks').innerHTML = dayTasks.length
+                ? dayTasks.map(t => `
+                    <div class="rounded-xl border border-slate-700/60 bg-slate-800/60 p-2.5 flex items-start gap-2.5 ${isToday && t.completed ? 'opacity-70' : ''}">
+                        ${isToday
+                            ? `<button onclick="toggleTaskCompletion('${t.id}')" title="${t.completed ? 'Mark not done' : 'Mark done'}" class="check-anim mt-0.5 flex-shrink-0 w-6 h-6 rounded-lg border ${t.completed ? 'bg-emerald-500 border-emerald-400 text-slate-950' : 'border-slate-600 hover:border-brand-400 bg-slate-900/60 text-transparent'} flex items-center justify-center focus:outline-none"><i data-lucide="check" class="w-4 h-4 stroke-[3]"></i></button>`
+                            : `<span title="Tasks can only be checked off on the day itself" class="mt-0.5 flex-shrink-0 w-6 h-6 rounded-lg border border-slate-700 bg-slate-900/40 opacity-50"></span>`}
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-start justify-between gap-2">
+                                <h3 class="text-sm font-semibold ${isToday && t.completed ? 'line-through text-slate-400' : 'text-slate-100'} break-words">${escapeHtml(t.title)}</h3>
+                                <span class="w-2 h-2 mt-1.5 flex-shrink-0 rounded-full ${CATEGORY_DOT[t.category] || 'bg-slate-400'}" title="${escapeHtml(t.category)}"></span>
+                            </div>
+                            <p class="text-xs mt-1 ${t.description ? 'text-slate-400' : 'text-slate-600 italic'}">${t.description ? escapeHtml(t.description) : 'No description'}</p>
+                        </div>
+                    </div>`).join('')
+                : '<p class="text-xs text-slate-500 text-center py-6 border border-dashed border-slate-800 rounded-xl">Nothing planned for this day.</p>';
+
+            document.getElementById('plannerAssignList').innerHTML = state.tasks.length
+                ? state.tasks.map(t => {
+                    const on = isScheduledOn(t, planner.popKey);
+                    const chips = WEEKDAYS.map(d => {
+                        const active = (t.repeatDays || []).includes(d);
+                        return `<button onclick="togglePlannerRepeat('${t.id}', '${d}')" class="px-1.5 py-1 rounded-md text-[10px] font-bold border transition ${active ? 'bg-emerald-500/20 border-emerald-500/60 text-emerald-300' : 'bg-slate-950 border-slate-800 text-slate-500 hover:text-slate-300'}">${d}</button>`;
+                    }).join('');
+                    return `
+                        <div class="space-y-1.5 pb-3 border-b border-slate-800/60 last:border-0 last:pb-0">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-xs font-semibold text-slate-200 break-words min-w-0">${escapeHtml(t.title)}</span>
+                                <div class="flex items-center gap-1 flex-shrink-0">
+                                    <button onclick="editTaskDescription('${t.id}')" class="p-1 rounded-md text-slate-500 hover:text-white hover:bg-slate-800" title="Edit description"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                                    <button onclick="togglePlannerDate('${t.id}')" class="px-2 py-1 rounded-md text-[10px] font-bold border transition ${on ? 'bg-brand-500/20 border-brand-500/60 text-brand-300' : 'bg-slate-950 border-slate-700 text-slate-400 hover:text-white'}">${on ? 'On this day' : 'Add to day'}</button>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-1 flex-wrap">
+                                <span class="text-[10px] text-slate-500 mr-1">Repeat:</span>${chips}
+                            </div>
+                        </div>`;
+                }).join('')
+                : '<p class="text-xs text-slate-500">No tasks yet. Use New Task to create one.</p>';
+            lucide.createIcons();
+        }
+
         function escapeHtml(str) {
             return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
         }
@@ -1478,6 +1820,17 @@
                     }
                 });
             });
+
+            // Progress popover: hover shows it, click pins it open
+            // Day popover: close when clicking outside it and the calendar tiles
+            document.addEventListener('click', (e) => {
+                const path = e.composedPath();
+                const popover = document.getElementById('dayPopover');
+                if (path.includes(popover) || path.some(el => el.dataset && el.dataset.day)) return;
+                if (planner.pinned) hideDayPopover();
+            });
+            document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hideDayPopover(); });
+            window.addEventListener('resize', positionDayPopover);
 
             // Theme Dropdown Menu
             const themeBtn = document.getElementById('themeMenuBtn');
@@ -1646,7 +1999,8 @@
                         timeframe, 
                         windowEl ? windowEl.value : 'Anytime', 
                         categoryEl ? categoryEl.value : 'Personal',
-                        weeklyDays
+                        weeklyDays,
+                        document.getElementById('taskDescription').value
                     );
                     closeModal();
                 }
