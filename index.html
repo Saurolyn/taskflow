@@ -327,25 +327,14 @@
         <!-- Timeframe Tabs & Rollover Banner -->
         <section class="relative z-20 flex flex-wrap items-center justify-between gap-2 bg-slate-900/60 rounded-2xl border border-slate-800/80 p-2">
             <nav class="flex space-x-1 overflow-x-auto max-w-full">
-                <button data-view="daily" class="view-tab-btn px-4 py-2 text-sm font-semibold rounded-xl transition flex items-center gap-2 text-white bg-slate-800 shadow-sm">
-                    <i data-lucide="sun" class="w-4 h-4 text-amber-400"></i>
-                    <span>Daily</span>
-                    <span id="badge-daily" class="ml-1 text-xs px-2 py-0.5 rounded-full bg-slate-700 text-slate-300">0</span>
+                <button data-view="planner" class="view-tab-btn px-4 py-2 text-sm font-semibold rounded-xl transition flex items-center gap-2 text-white bg-slate-800 shadow-sm">
+                    <i data-lucide="calendar" class="w-4 h-4 text-brand-400"></i>
+                    <span>Planner</span>
                 </button>
-                <button data-view="weekly" class="view-tab-btn px-4 py-2 text-sm font-semibold rounded-xl transition flex items-center gap-2 text-slate-400 hover:text-white hover:bg-slate-800/50">
-                    <i data-lucide="calendar-days" class="w-4 h-4 text-emerald-400"></i>
-                    <span>Weekly</span>
-                    <span id="badge-weekly" class="ml-1 text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">0</span>
-                </button>
-                <button data-view="monthly" class="view-tab-btn px-4 py-2 text-sm font-semibold rounded-xl transition flex items-center gap-2 text-slate-400 hover:text-white hover:bg-slate-800/50">
-                    <i data-lucide="calendar-range" class="w-4 h-4 text-indigo-400"></i>
-                    <span>Monthly</span>
-                    <span id="badge-monthly" class="ml-1 text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">0</span>
-                </button>
-                <button data-view="yearly" class="view-tab-btn px-4 py-2 text-sm font-semibold rounded-xl transition flex items-center gap-2 text-slate-400 hover:text-white hover:bg-slate-800/50">
-                    <i data-lucide="sparkles" class="w-4 h-4 text-purple-400"></i>
-                    <span>Yearly</span>
-                    <span id="badge-yearly" class="ml-1 text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">0</span>
+                <button data-view="tasks" class="view-tab-btn px-4 py-2 text-sm font-semibold rounded-xl transition flex items-center gap-2 text-slate-400 hover:text-white hover:bg-slate-800/50">
+                    <i data-lucide="list-checks" class="w-4 h-4 text-emerald-400"></i>
+                    <span>Tasks</span>
+                    <span id="badge-tasks" class="ml-1 text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">0</span>
                 </button>
             </nav>
 
@@ -414,7 +403,7 @@
             </div>
         </section>
 
-        <div class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-3">
+        <div id="plannerPage" class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-3">
         <!-- Weekly Planner: Calendar + Day Details -->
         <section id="plannerSection" class="contents">
             <div class="lg:col-span-8 min-h-[420px] lg:min-h-0 flex flex-col bg-slate-900/60 rounded-2xl border border-slate-800/80 p-3 sm:p-4">
@@ -463,48 +452,33 @@
             </div>
         </section>
 
-        <!-- Task Columns (To Do vs Done), stacked -->
-        <div class="lg:col-span-4 min-h-0 flex flex-col gap-3">
-            
-            <!-- Column 1: TO DO -->
-            <div class="flex flex-col flex-1 min-h-[200px] lg:min-h-0 bg-slate-900/60 rounded-2xl border border-slate-800/80 p-3 sm:p-4">
-                <div class="flex items-center justify-between mb-2 pb-2 border-b border-slate-800/60">
-                    <div class="flex items-center gap-2.5">
-                        <div class="w-3 h-3 rounded-full bg-amber-400"></div>
-                        <h2 class="font-bold text-slate-200 text-base flex items-center gap-2">
-                            To Do
-                        </h2>
-                        <span id="todoBadge" class="text-xs px-2 py-0.5 rounded-md bg-slate-800 text-slate-400 font-medium">0</span>
+        <!-- Today's list: To Do / Completed merged, toggled from the top-right button -->
+        <div class="lg:col-span-4 min-h-0 flex flex-col">
+            <div class="flex flex-col flex-1 min-h-[300px] lg:min-h-0 bg-slate-900/60 rounded-2xl border border-slate-800/80 p-3 sm:p-4">
+                <div class="flex items-center justify-between mb-2 pb-2 border-b border-slate-800/60 gap-2">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <div id="listDot" class="w-3 h-3 rounded-full bg-amber-400"></div>
+                        <h2 id="listTitle" class="font-bold text-slate-200 text-base">To Do</h2>
+                        <span id="listBadge" class="text-xs px-2 py-0.5 rounded-md bg-slate-800 text-slate-400 font-medium">0</span>
+                        <span class="text-xs text-slate-500 hidden xl:inline">Today</span>
                     </div>
-                    <span class="text-xs text-slate-500">Pending tasks</span>
+                    <button id="listToggleBtn" onclick="toggleListMode()" class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-semibold text-slate-200 transition">
+                        <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-400"></i>
+                        <span id="listToggleText">Show Completed (0)</span>
+                    </button>
                 </div>
-
-                <!-- To Do List Container -->
-                <div id="todoContainer" class="space-y-2 flex-1 min-h-0 overflow-y-auto flex flex-col">
-                    <!-- Dynamic Items Inject Here -->
-                </div>
+                <div id="listContainer" class="space-y-2 flex-1 min-h-0 overflow-y-auto flex flex-col"></div>
             </div>
-
-            <!-- Column 2: DONE -->
-            <div class="flex flex-col flex-1 min-h-[200px] lg:min-h-0 bg-slate-900/60 rounded-2xl border border-slate-800/80 p-3 sm:p-4">
-                <div class="flex items-center justify-between mb-2 pb-2 border-b border-slate-800/60">
-                    <div class="flex items-center gap-2.5">
-                        <div class="w-3 h-3 rounded-full bg-emerald-400"></div>
-                        <h2 class="font-bold text-slate-200 text-base flex items-center gap-2">
-                            Completed
-                        </h2>
-                        <span id="doneBadge" class="text-xs px-2 py-0.5 rounded-md bg-slate-800 text-slate-400 font-medium">0</span>
-                    </div>
-                    <span class="text-xs text-slate-500">Finished in current period</span>
-                </div>
-
-                <!-- Done List Container -->
-                <div id="doneContainer" class="space-y-2 flex-1 min-h-0 overflow-y-auto flex flex-col">
-                    <!-- Dynamic Items Inject Here -->
-                </div>
-            </div>
-
         </div>
+        </div>
+
+        <!-- Tasks tab: every task with repeat info, edit/delete and date assignment -->
+        <div id="tasksPage" class="hidden flex-1 min-h-0 bg-slate-900/60 rounded-2xl border border-slate-800/80 p-3 sm:p-4 flex-col">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="font-bold text-slate-100 text-base flex items-center gap-2"><i data-lucide="list-checks" class="w-5 h-5 text-emerald-400"></i>All Tasks</h2>
+                <span class="text-xs text-slate-500">Edit repeats, or assign a task to extra dates</span>
+            </div>
+            <div id="tasksGrid" class="flex-1 min-h-0 overflow-y-auto grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 content-start"></div>
         </div>
     </main>
 
@@ -522,14 +496,14 @@
 
     <!-- Add Task Modal -->
     <div id="addTaskModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden transition-opacity duration-200 opacity-0">
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md p-6 shadow-2xl transform scale-95 transition-transform duration-200" id="modalCard">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md max-h-[92vh] overflow-y-auto p-6 shadow-2xl transform scale-95 transition-transform duration-200" id="modalCard">
             
             <div class="flex items-center justify-between pb-4 border-b border-slate-800 mb-5">
                 <div class="flex items-center gap-2">
                     <div class="p-2 bg-brand-500/10 text-brand-400 rounded-lg">
                         <i data-lucide="plus-circle" class="w-5 h-5"></i>
                     </div>
-                    <h3 class="text-lg font-bold text-white">Create New Task</h3>
+                    <h3 id="modalTitle" class="text-lg font-bold text-white">Create New Task</h3>
                 </div>
                 <button id="closeModalBtn" class="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition">
                     <i data-lucide="x" class="w-5 h-5"></i>
@@ -548,18 +522,44 @@
                 </div>
 
                 <div>
-                    <label for="taskTimeframe" class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">Recurring Frequency *</label>
+                    <label for="taskTimeframe" class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">Repeats *</label>
                     <select id="taskTimeframe" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition">
-                        <option value="daily" selected>Daily (Resets every day)</option>
-                        <option value="weekly">Weekly (Resets every Monday)</option>
-                        <option value="monthly">Monthly (Resets 1st of month)</option>
-                        <option value="yearly">Yearly (Resets Jan 1st)</option>
+                        <option value="once">One time (does not repeat)</option>
+                        <option value="daily" selected>Every day</option>
+                        <option value="weekly">Weekly (choose days of the week)</option>
+                        <option value="monthly">Monthly (choose days of the month)</option>
+                        <option value="yearly">Yearly (choose dates)</option>
                     </select>
                 </div>
 
-                <!-- Daily Time Window -->
+                <!-- One-time date -->
+                <div id="onceDateGroup" class="hidden">
+                    <label for="taskOnceDate" class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">Date</label>
+                    <input type="date" id="taskOnceDate" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2 text-sm text-white focus:outline-none focus:border-brand-500">
+                </div>
+
+                <!-- Monthly days -->
+                <div id="monthDaysSelectorGroup" class="hidden">
+                    <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">Day(s) of the Month</label>
+                    <div id="monthDaysGrid" class="grid grid-cols-7 gap-1"></div>
+                </div>
+
+                <!-- Yearly dates -->
+                <div id="yearDaysSelectorGroup" class="hidden">
+                    <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">Date(s) of the Year</label>
+                    <div class="flex items-center gap-2">
+                        <select id="yearMonthSelect" class="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-brand-500">
+                            <option value="01">January</option><option value="02">February</option><option value="03">March</option><option value="04">April</option><option value="05">May</option><option value="06">June</option><option value="07">July</option><option value="08">August</option><option value="09">September</option><option value="10">October</option><option value="11">November</option><option value="12">December</option>
+                        </select>
+                        <input type="number" id="yearDayInput" min="1" max="31" value="1" class="w-20 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-brand-500">
+                        <button type="button" id="addYearDateBtn" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-700">Add</button>
+                    </div>
+                    <div id="yearDaysChips" class="flex flex-wrap gap-1.5 mt-2"></div>
+                </div>
+
+                <!-- Time Window -->
                 <div id="timeWindowSelectorGroup">
-                    <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">Daily Time Window</label>
+                    <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">Time Window</label>
                     <div class="grid grid-cols-3 gap-2">
                         <label class="cursor-pointer">
                             <input type="radio" name="timeWindow" value="Anytime" checked class="peer sr-only">
@@ -615,7 +615,7 @@
                             <div class="text-center py-2 text-[11px] rounded-lg border border-slate-800 bg-slate-950 text-slate-400 peer-checked:bg-emerald-500/20 peer-checked:border-emerald-500/60 peer-checked:text-emerald-300 font-bold transition">Sun</div>
                         </label>
                     </div>
-                    <p class="text-[10px] text-slate-500 mt-1">Leave unchecked if task can be done any day of the week.</p>
+                    <p class="text-[10px] text-slate-500 mt-1">Pick at least one day.</p>
                 </div>
 
                 <div>
@@ -650,7 +650,7 @@
 
                 <div class="pt-3 flex items-center justify-end gap-3 border-t border-slate-800">
                     <button type="button" id="cancelModalBtn" class="px-4 py-2 text-sm text-slate-400 hover:text-white rounded-xl hover:bg-slate-800 transition">Cancel</button>
-                    <button type="submit" class="px-5 py-2 text-sm font-semibold text-white bg-brand-600 hover:bg-brand-500 rounded-xl transition shadow-lg shadow-brand-600/20">Add Task</button>
+                    <button type="submit" id="modalSubmitBtn" class="px-5 py-2 text-sm font-semibold text-white bg-brand-600 hover:bg-brand-500 rounded-xl transition shadow-lg shadow-brand-600/20">Add Task</button>
                 </div>
             </form>
         </div>
@@ -881,7 +881,9 @@
         ];
 
         let state = {
-            currentView: 'daily',
+            currentView: 'planner',
+            listMode: 'todo',
+            lastCheckDate: '',
             dailySubFilter: 'all',
             activeTheme: 'default',
             xp: 0,
@@ -889,13 +891,7 @@
             streakFreezes: 2,
             notificationsEnabled: false,
             tasks: [],
-            historyGrid: {}, // Map of date 'YYYY-MM-DD' => completion count
-            lastCheckPeriods: {
-                daily: '',
-                weekly: '',
-                monthly: '',
-                yearly: ''
-            }
+            historyGrid: {} // Map of date 'YYYY-MM-DD' => completion count
         };
 
         /* ==========================================================================
@@ -960,7 +956,7 @@
         }
 
         function getTimeWindowStatus(task) {
-            if (task.timeframe !== 'daily' || !task.timeWindow || task.timeWindow === 'Anytime') {
+            if (!task.timeWindow || task.timeWindow === 'Anytime') {
                 return 'anytime';
             }
             const currentPhase = getCurrentTimePhase();
@@ -1007,6 +1003,39 @@
             }, 30000);
         }
 
+        function normalizeTask(t) {
+            const task = { ...t };
+            const legacyDays = task.repeatDays || task.weeklyDays || [];
+            if (!task.repeat) {
+                if (task.timeframe === 'weekly') {
+                    task.repeat = 'weekly';
+                    task.repeatDays = legacyDays.length ? [...legacyDays] : ['Mon'];
+                } else if (task.timeframe === 'monthly') {
+                    task.repeat = 'monthly';
+                } else if (task.timeframe === 'yearly') {
+                    task.repeat = 'yearly';
+                } else if (legacyDays.length > 0 && legacyDays.length < 7) {
+                    task.repeat = 'weekly';
+                    task.repeatDays = [...legacyDays];
+                } else {
+                    task.repeat = 'daily';
+                }
+            }
+            task.description = task.description || '';
+            task.repeatDays = task.repeatDays || [];
+            task.monthDays = task.monthDays || (task.repeat === 'monthly' ? [1] : []);
+            task.yearDays = task.yearDays || (task.repeat === 'yearly' ? ['01-01'] : []);
+            task.dates = task.dates || [];
+            task.skipDates = task.skipDates || [];
+            task.timeWindow = task.timeWindow || 'Anytime';
+            task.doneDates = Array.isArray(task.doneDates) ? task.doneDates : (task.completed ? [dateKey(new Date())] : []);
+            delete task.completed;
+            delete task.timeframe;
+            delete task.weeklyDays;
+            delete task.lastCompletedPeriod;
+            return task;
+        }
+
         function loadState() {
             const saved = localStorage.getItem(STORAGE_KEY);
             const currentPeriods = getPeriodKeys();
@@ -1014,15 +1043,10 @@
             if (saved) {
                 try {
                     const parsed = JSON.parse(saved);
-                    state.tasks = (parsed.tasks || []).map(t => ({
-                        ...t,
-                        description: t.description || '',
-                        repeatDays: t.repeatDays || (t.weeklyDays ? [...t.weeklyDays] : []),
-                        dates: t.dates || [],
-                        skipDates: t.skipDates || []
-                    }));
-                    state.lastCheckPeriods = parsed.lastCheckPeriods || currentPeriods;
-                    state.currentView = parsed.currentView || 'daily';
+                    state.tasks = (parsed.tasks || []).map(normalizeTask);
+                    state.lastCheckDate = parsed.lastCheckDate || (parsed.lastCheckPeriods && parsed.lastCheckPeriods.daily) || currentPeriods.daily;
+                    state.currentView = parsed.currentView === 'tasks' ? 'tasks' : 'planner';
+                    state.listMode = parsed.listMode === 'done' ? 'done' : 'todo';
                     state.dailySubFilter = parsed.dailySubFilter || 'all';
                     state.activeTheme = parsed.activeTheme || 'default';
                     state.xp = parsed.xp || 0;
@@ -1040,12 +1064,10 @@
         }
 
         function loadDefaults(currentPeriods) {
-            state.tasks = DEFAULT_TASKS.map(t => ({
-                ...t,
-                lastCompletedPeriod: t.completed ? currentPeriods[t.timeframe] : ''
-            }));
-            state.lastCheckPeriods = currentPeriods;
-            state.currentView = 'daily';
+            state.tasks = DEFAULT_TASKS.map(normalizeTask);
+            state.lastCheckDate = currentPeriods.daily;
+            state.currentView = 'planner';
+            state.listMode = 'todo';
             state.dailySubFilter = 'all';
             state.activeTheme = 'default';
             state.xp = 0;
@@ -1058,39 +1080,32 @@
             localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         }
 
+        // Settles every day that ended since the last check: unfinished scheduled tasks consume a freeze or lose their streak
         function checkAndApplyRollover() {
-            const currentPeriods = getPeriodKeys();
-            let rolledOverAny = false;
+            const today = dateKey(new Date());
+            if (!state.lastCheckDate) {
+                state.lastCheckDate = today;
+                return false;
+            }
+            if (state.lastCheckDate === today) return false;
 
-            ['daily', 'weekly', 'monthly', 'yearly'].forEach(tf => {
-                const lastKey = state.lastCheckPeriods[tf];
-                const currentKey = currentPeriods[tf];
-
-                if (lastKey && lastKey !== currentKey) {
-                    rolledOverAny = true;
-
-                    state.tasks.forEach(task => {
-                        if (task.timeframe === tf) {
-                            if (!task.completed) {
-                                // Streak Freeze check: If freezes available, consume one to shield streak!
-                                if (task.streak > 0 && state.streakFreezes > 0) {
-                                    state.streakFreezes -= 1;
-                                    showToast(`🛡️ Streak Freeze used for "${task.title}"! Streak preserved!`);
-                                } else {
-                                    task.streak = 0;
-                                }
-                            }
-                            task.completed = false;
-                        }
-                    });
-
-                    state.lastCheckPeriods[tf] = currentKey;
-                } else if (!lastKey) {
-                    state.lastCheckPeriods[tf] = currentKey;
-                }
-            });
-
-            return rolledOverAny;
+            const day = parseDateKey(state.lastCheckDate);
+            let guard = 0;
+            while (dateKey(day) < today && guard++ < 400) {
+                const key = dateKey(day);
+                tasksOn(key).forEach(task => {
+                    if (isDoneOn(task, key) || !(task.streak > 0)) return;
+                    if (state.streakFreezes > 0) {
+                        state.streakFreezes -= 1;
+                        showToast(`🛡️ Streak Freeze used for "${task.title}"! Streak preserved!`);
+                    } else {
+                        task.streak = 0;
+                    }
+                });
+                day.setDate(day.getDate() + 1);
+            }
+            state.lastCheckDate = today;
+            return true;
         }
 
         function startLiveClock() {
@@ -1124,15 +1139,13 @@
             const task = state.tasks.find(t => t.id === taskId);
             if (!task) return;
 
-            const currentPeriods = getPeriodKeys();
-            const currentPeriodKey = currentPeriods[task.timeframe];
-            const todayKey = currentPeriods.daily;
+            const todayKey = dateKey(new Date());
+            task.doneDates = task.doneDates || [];
 
-            if (!task.completed) {
-                task.completed = true;
+            if (!task.doneDates.includes(todayKey)) {
+                task.doneDates.push(todayKey);
                 task.totalCompletions = (task.totalCompletions || 0) + 1;
                 task.streak = (task.streak || 0) + 1;
-                task.lastCompletedPeriod = currentPeriodKey;
 
                 // Update Heatmap history
                 state.historyGrid[todayKey] = (state.historyGrid[todayKey] || 0) + 1;
@@ -1152,10 +1165,9 @@
                 triggerStreakConfetti(task.streak);
                 showToast(`Completed "${task.title}"! +${xpGain} XP 🔥 ${task.streak} streak!`);
             } else {
-                task.completed = false;
+                task.doneDates = task.doneDates.filter(k => k !== todayKey);
                 task.totalCompletions = Math.max(0, (task.totalCompletions || 1) - 1);
                 task.streak = Math.max(0, (task.streak || 1) - 1);
-                task.lastCompletedPeriod = '';
                 if (state.historyGrid[todayKey]) {
                     state.historyGrid[todayKey] = Math.max(0, state.historyGrid[todayKey] - 1);
                 }
@@ -1193,7 +1205,8 @@
             // Check if 11:30 AM or 11:30 PM (30 minutes remaining in window)
             if ((hours === 11 && mins === 30) || (hours === 23 && mins === 30)) {
                 const phase = hours < 12 ? 'AM' : 'PM';
-                const pendingCount = state.tasks.filter(t => t.timeframe === 'daily' && t.timeWindow === phase && !t.completed).length;
+                const todayKey = dateKey(now);
+                const pendingCount = tasksOn(todayKey).filter(t => t.timeWindow === phase && !isDoneOn(t, todayKey)).length;
 
                 if (pendingCount > 0 && Notification.permission === 'granted') {
                     new Notification('TaskFlow Window Warning!', {
@@ -1203,31 +1216,36 @@
                 }
             }
         }
-        function addNewTask(title, timeframe, timeWindow, category, weeklyDays = [], description = '') {
-            const newTask = {
-                id: 'task-' + Date.now(),
-                title: title.trim(),
-                description: description.trim(),
-                timeframe,
-                timeWindow: timeframe === 'daily' ? timeWindow : 'Anytime',
-                weeklyDays: timeframe === 'weekly' ? weeklyDays : [],
-                repeatDays: timeframe === 'weekly' ? [...weeklyDays] : [],
-                dates: [],
-                skipDates: [],
-                category,
-                completed: false,
-                streak: 0,
-                totalCompletions: 0,
-                lastCompletedPeriod: ''
-            };
+        function repeatSummary(task) {
+            const ord = n => { const s = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); };
+            const mon = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            switch (task.repeat) {
+                case 'daily': return 'Every day';
+                case 'weekly': return task.repeatDays.length ? 'Weekly: ' + WEEKDAYS.filter(d => task.repeatDays.includes(d)).join(', ') : 'Weekly';
+                case 'monthly': return 'Monthly: ' + [...task.monthDays].sort((a, b) => a - b).map(ord).join(', ');
+                case 'yearly': return 'Yearly: ' + [...task.yearDays].sort().map(k => { const [m, d] = k.split('-').map(Number); return `${mon[m - 1]} ${d}`; }).join(', ');
+                default: return 'One time';
+            }
+        }
 
-            state.tasks.unshift(newTask);
-            state.currentView = timeframe;
-            if (timeframe === 'daily') state.dailySubFilter = 'all';
-
+        // Saves a new task or updates an existing one from the modal's config object
+        function saveTaskConfig(cfg, editId) {
+            if (editId) {
+                const task = state.tasks.find(t => t.id === editId);
+                if (!task) return;
+                Object.assign(task, cfg);
+                showToast(`Updated "${task.title}"`);
+            } else {
+                state.tasks.unshift(normalizeTask({
+                    id: 'task-' + Date.now(),
+                    dates: [], skipDates: [], doneDates: [],
+                    streak: 0, totalCompletions: 0,
+                    ...cfg
+                }));
+                showToast(`Created new ${cfg.repeat === 'once' ? 'one-time' : cfg.repeat} task!`);
+            }
             saveState();
             render();
-            showToast(`Created new ${timeframe} task!`);
         }
 
         function deleteTask(taskId) {
@@ -1252,6 +1270,7 @@
         function render() {
             renderTabs();
             renderPlanner();
+            renderTasksPage();
             renderDailySubFilterBar();
             renderProgressSummary();
             renderTaskColumns();
@@ -1261,60 +1280,54 @@
         }
 
         function renderTabs() {
-            const views = ['daily', 'weekly', 'monthly', 'yearly'];
+            const badge = document.getElementById('badge-tasks');
+            if (badge) badge.textContent = state.tasks.length;
 
-            views.forEach(view => {
-                const count = state.tasks.filter(t => t.timeframe === view).length;
-                const badge = document.getElementById(`badge-${view}`);
-                if (badge) badge.textContent = count;
-
-                const tabBtn = document.querySelector(`.view-tab-btn[data-view="${view}"]`);
-                if (tabBtn) {
-                    if (state.currentView === view) {
-                        tabBtn.className = "view-tab-btn px-4 py-2 text-sm font-semibold rounded-xl transition flex items-center gap-2 text-white bg-slate-800 border border-slate-700/80 shadow-md";
-                        if (badge) badge.className = "ml-1 text-xs px-2 py-0.5 rounded-full bg-brand-500/20 text-brand-300 font-bold";
-                    } else {
-                        tabBtn.className = "view-tab-btn px-4 py-2 text-sm font-semibold rounded-xl transition flex items-center gap-2 text-slate-400 hover:text-white hover:bg-slate-800/50";
-                        if (badge) badge.className = "ml-1 text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-400";
-                    }
-                }
+            document.querySelectorAll('.view-tab-btn').forEach(tabBtn => {
+                const active = tabBtn.getAttribute('data-view') === state.currentView;
+                tabBtn.className = active
+                    ? "view-tab-btn px-4 py-2 text-sm font-semibold rounded-xl transition flex items-center gap-2 text-white bg-slate-800 border border-slate-700/80 shadow-md"
+                    : "view-tab-btn px-4 py-2 text-sm font-semibold rounded-xl transition flex items-center gap-2 text-slate-400 hover:text-white hover:bg-slate-800/50";
             });
+
+            const planning = state.currentView === 'planner';
+            document.getElementById('plannerPage').classList.toggle('hidden', !planning);
+            document.getElementById('tasksPage').classList.toggle('hidden', planning);
+            document.getElementById('tasksPage').classList.toggle('flex', !planning);
         }
 
         function renderDailySubFilterBar() {
             const container = document.getElementById('dailySubFiltersContainer');
             if (!container) return;
 
-            if (state.currentView === 'daily') {
-                container.classList.remove('hidden');
-                container.classList.add('flex');
+            container.classList.remove('hidden');
+            container.classList.add('flex');
 
-                document.querySelectorAll('.daily-subfilter-btn').forEach(btn => {
-                    const filter = btn.getAttribute('data-filter');
-                    if (filter === state.dailySubFilter) {
-                        btn.className = "daily-subfilter-btn px-3 py-1.5 text-xs font-semibold rounded-xl transition bg-brand-600 text-white border border-brand-500 shadow-sm";
-                    } else {
-                        btn.className = "daily-subfilter-btn px-3 py-1.5 text-xs font-semibold rounded-xl transition text-slate-400 hover:text-white hover:bg-slate-800/50";
-                    }
-                });
-            } else {
-                container.classList.add('hidden');
-                container.classList.remove('flex');
-            }
+            document.querySelectorAll('.daily-subfilter-btn').forEach(btn => {
+                const filter = btn.getAttribute('data-filter');
+                btn.className = filter === state.dailySubFilter
+                    ? "daily-subfilter-btn px-3 py-1.5 text-xs font-semibold rounded-xl transition bg-brand-600 text-white border border-brand-500 shadow-sm"
+                    : "daily-subfilter-btn px-3 py-1.5 text-xs font-semibold rounded-xl transition text-slate-400 hover:text-white hover:bg-slate-800/50";
+            });
+        }
+
+        function isDoneOn(task, key) {
+            return (task.doneDates || []).includes(key);
         }
 
         function getFilteredTasks() {
-            let tasks = state.tasks.filter(t => t.timeframe === state.currentView);
-            if (state.currentView === 'daily' && state.dailySubFilter !== 'all') {
+            let tasks = tasksOn(dateKey(new Date()));
+            if (state.dailySubFilter !== 'all') {
                 tasks = tasks.filter(t => t.timeWindow === state.dailySubFilter);
             }
             return tasks;
         }
 
         function renderProgressSummary() {
+            const todayKey = dateKey(new Date());
             const currentTasks = getFilteredTasks();
             const total = currentTasks.length;
-            const completed = currentTasks.filter(t => t.completed).length;
+            const completed = currentTasks.filter(t => isDoneOn(t, todayKey)).length;
             const percentage = total > 0 ? Math.round((completed / total) * 100) : 0;
 
             document.getElementById('completedCount').textContent = completed;
@@ -1335,48 +1348,47 @@
             document.getElementById('freezeCountText').textContent = `${state.streakFreezes} Freezes`;
         }
 
+        function toggleListMode() {
+            state.listMode = state.listMode === 'todo' ? 'done' : 'todo';
+            saveState();
+            renderTaskColumns();
+            lucide.createIcons();
+        }
+
         function renderTaskColumns() {
+            const todayKey = dateKey(new Date());
             const tasks = getFilteredTasks();
-            const todoTasks = tasks.filter(t => !t.completed);
-            const doneTasks = tasks.filter(t => t.completed);
+            const todoTasks = tasks.filter(t => !isDoneOn(t, todayKey));
+            const doneTasks = tasks.filter(t => isDoneOn(t, todayKey));
+            const showDone = state.listMode === 'done';
+            const shown = showDone ? doneTasks : todoTasks;
 
-            document.getElementById('todoBadge').textContent = todoTasks.length;
-            document.getElementById('doneBadge').textContent = doneTasks.length;
+            document.getElementById('listDot').className = `w-3 h-3 rounded-full ${showDone ? 'bg-emerald-400' : 'bg-amber-400'}`;
+            document.getElementById('listTitle').textContent = showDone ? 'Completed' : 'To Do';
+            document.getElementById('listBadge').textContent = shown.length;
+            document.getElementById('listToggleText').textContent = showDone
+                ? `Show To Do (${todoTasks.length})`
+                : `Show Completed (${doneTasks.length})`;
 
-            const todoContainer = document.getElementById('todoContainer');
-            const doneContainer = document.getElementById('doneContainer');
-
-            if (todoTasks.length === 0) {
-                todoContainer.innerHTML = `
-                    <div class="flex-1 flex flex-col items-center justify-center p-8 text-center rounded-xl border border-dashed border-slate-800/80 bg-slate-900/30 my-auto">
-                        <div class="w-12 h-12 rounded-full bg-emerald-500/10 text-emerald-400 flex items-center justify-center mb-3">
-                            <i data-lucide="party-popper" class="w-6 h-6"></i>
-                        </div>
-                        <p class="text-slate-300 font-semibold text-sm">All caught up!</p>
-                        <p class="text-xs text-slate-500 mt-1">No pending tasks found for this view.</p>
-                    </div>
-                `;
+            const container = document.getElementById('listContainer');
+            if (shown.length === 0) {
+                container.innerHTML = showDone
+                    ? `<div class="flex-1 flex flex-col items-center justify-center p-8 text-center rounded-xl border border-dashed border-slate-800/80 bg-slate-900/30 my-auto">
+                            <p class="text-slate-400 font-medium text-sm">Nothing completed yet</p>
+                            <p class="text-xs text-slate-500 mt-1">Check off items to move them here.</p>
+                       </div>`
+                    : `<div class="flex-1 flex flex-col items-center justify-center p-8 text-center rounded-xl border border-dashed border-slate-800/80 bg-slate-900/30 my-auto">
+                            <div class="w-12 h-12 rounded-full bg-emerald-500/10 text-emerald-400 flex items-center justify-center mb-3"><i data-lucide="party-popper" class="w-6 h-6"></i></div>
+                            <p class="text-slate-300 font-semibold text-sm">All caught up!</p>
+                            <p class="text-xs text-slate-500 mt-1">No pending tasks for today.</p>
+                       </div>`;
             } else {
-                todoContainer.innerHTML = todoTasks.map(t => createTaskCardMarkup(t)).join('');
-            }
-
-            if (doneTasks.length === 0) {
-                doneContainer.innerHTML = `
-                    <div class="flex-1 flex flex-col items-center justify-center p-8 text-center rounded-xl border border-dashed border-slate-800/80 bg-slate-900/30 my-auto">
-                        <div class="w-12 h-12 rounded-full bg-slate-800/80 text-slate-500 flex items-center justify-center mb-3">
-                            <i data-lucide="check-circle" class="w-6 h-6"></i>
-                        </div>
-                        <p class="text-slate-400 font-medium text-sm">Nothing completed yet</p>
-                        <p class="text-xs text-slate-500 mt-1">Check off items on the left to move them here.</p>
-                    </div>
-                `;
-            } else {
-                doneContainer.innerHTML = doneTasks.map(t => createTaskCardMarkup(t)).join('');
+                container.innerHTML = shown.map(t => createTaskCardMarkup(t)).join('');
             }
         }
 
         function createTaskCardMarkup(task) {
-            const isDone = task.completed;
+            const isDone = isDoneOn(task, dateKey(new Date()));
             const windowStatus = getTimeWindowStatus(task);
             const streakInfo = getStreakBadgeInfo(task.streak);
 
@@ -1389,14 +1401,7 @@
             const catClass = categoryColors[task.category] || 'bg-slate-800 text-slate-300 border-slate-700';
 
             let windowBadgeHtml = '';
-            if (task.timeframe === 'weekly' && task.weeklyDays && task.weeklyDays.length > 0) {
-                windowBadgeHtml = `
-                    <span class="text-[10px] px-2 py-0.5 rounded-md font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center gap-1">
-                        <i data-lucide="calendar" class="w-3 h-3 text-emerald-400"></i>
-                        ${task.weeklyDays.join(', ')}
-                    </span>
-                `;
-            } else if (task.timeframe === 'daily' && task.timeWindow && task.timeWindow !== 'Anytime') {
+            if (task.timeWindow && task.timeWindow !== 'Anytime') {
                 if (windowStatus === 'closed' && !isDone) {
                     windowBadgeHtml = `
                         <span class="text-[10px] px-2 py-0.5 rounded-md font-bold bg-red-500/10 text-red-400 border border-red-500/30 flex items-center gap-1">
@@ -1428,8 +1433,6 @@
                 }
             }
 
-            const unitStr = task.timeframe === 'daily' ? 'Day' : task.timeframe === 'weekly' ? 'Wk' : task.timeframe === 'monthly' ? 'Mo' : 'Yr';
-
             return `
                 <div class="task-card group p-4 rounded-xl border ${isDone ? 'bg-slate-900/40 border-slate-800/60 opacity-80' : windowStatus === 'closed' ? 'bg-red-950/10 border-red-900/30' : 'bg-slate-800/60 border-slate-700/60 hover:border-slate-600'} flex items-start gap-3.5 shadow-sm">
                     <button 
@@ -1457,10 +1460,11 @@
                             <span class="text-[10px] px-2 py-0.5 rounded-md border font-medium ${catClass}">
                                 ${escapeHtml(task.category)}
                             </span>
+                            <span class="text-[10px] px-2 py-0.5 rounded-md border border-slate-700 bg-slate-800 text-slate-300 flex items-center gap-1"><i data-lucide="repeat" class="w-3 h-3"></i>${escapeHtml(repeatSummary(task))}</span>
                             ${windowBadgeHtml}
                             <div class="flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-md border shadow-sm ${streakInfo.class}" title="${streakInfo.name}">
                                 <i data-lucide="${streakInfo.icon}" class="w-3 h-3"></i>
-                                <span>${task.streak || 0} ${unitStr} Streak</span>
+                                <span>${task.streak || 0} Streak</span>
                             </div>
                         </div>
                     </div>
@@ -1517,6 +1521,7 @@
 
         const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
         const CATEGORY_DOT = { Health: 'bg-emerald-400', Work: 'bg-brand-400', Personal: 'bg-purple-400', Finance: 'bg-amber-400' };
+        const CATEGORY_RGB = { Health: '52,211,153', Work: '129,140,248', Personal: '192,132,252', Finance: '251,191,36' };
         const planner = { month: null, selected: null, popKey: null, pinned: false, addMode: false, assignOpen: false, hideTimer: null };
 
         function dateKey(d) {
@@ -1535,7 +1540,20 @@
         function isScheduledOn(task, key) {
             if ((task.skipDates || []).includes(key)) return false;
             if ((task.dates || []).includes(key)) return true;
-            return (task.repeatDays || []).includes(weekdayOf(parseDateKey(key)));
+            const d = parseDateKey(key);
+            switch (task.repeat) {
+                case 'daily': return true;
+                case 'weekly': return (task.repeatDays || []).includes(weekdayOf(d));
+                case 'monthly': return (task.monthDays || []).includes(d.getDate());
+                case 'yearly': return (task.yearDays || []).includes(`${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`);
+                default: return false;
+            }
+        }
+
+        // Is this date scheduled purely by the task's repeat rule (ignoring manual assignments)?
+        function repeatCovers(task, key) {
+            const probe = { ...task, dates: [], skipDates: [] };
+            return isScheduledOn(probe, key);
         }
 
         function tasksOn(key) {
@@ -1628,22 +1646,17 @@
             event.preventDefault();
             const title = document.getElementById('quickAddTitle').value.trim();
             if (!title) return;
-            state.tasks.unshift({
+            state.tasks.unshift(normalizeTask({
                 id: 'task-' + Date.now(),
                 title,
                 description: document.getElementById('quickAddDesc').value.trim(),
-                timeframe: 'daily',
+                repeat: 'once',
                 timeWindow: 'Anytime',
-                weeklyDays: [],
-                repeatDays: [],
                 dates: [planner.popKey],
-                skipDates: [],
                 category: document.getElementById('quickAddCategory').value,
-                completed: false,
                 streak: 0,
-                totalCompletions: 0,
-                lastCompletedPeriod: ''
-            });
+                totalCompletions: 0
+            }));
             planner.addMode = false;
             event.target.reset();
             saveState();
@@ -1651,42 +1664,89 @@
             showToast(`Added "${title}"`);
         }
 
-        function togglePlannerDate(taskId) {
+        function togglePlannerDate(taskId, dayKey) {
             const task = state.tasks.find(t => t.id === taskId);
-            if (!task || !planner.popKey) return;
-            const key = planner.popKey;
+            const key = dayKey || planner.popKey;
+            if (!task || !key) return;
             task.dates = task.dates || [];
             task.skipDates = task.skipDates || [];
+            const byRule = repeatCovers(task, key);
 
             if (isScheduledOn(task, key)) {
                 task.dates = task.dates.filter(k => k !== key);
-                if ((task.repeatDays || []).includes(weekdayOf(parseDateKey(key)))) task.skipDates.push(key);
+                if (byRule) task.skipDates.push(key);
             } else {
                 task.skipDates = task.skipDates.filter(k => k !== key);
-                if (!(task.repeatDays || []).includes(weekdayOf(parseDateKey(key)))) task.dates.push(key);
+                if (!byRule) task.dates.push(key);
             }
             saveState();
-            renderPlanner();
+            render();
         }
 
-        function togglePlannerRepeat(taskId, day) {
+        function assignTaskDate(taskId) {
+            const input = document.getElementById(`assignDate-${taskId}`);
+            const task = state.tasks.find(t => t.id === taskId);
+            if (!input || !input.value || !task) return;
+            const key = input.value;
+            task.skipDates = (task.skipDates || []).filter(k => k !== key);
+            if (!repeatCovers(task, key) && !(task.dates || []).includes(key)) task.dates.push(key);
+            saveState();
+            render();
+            showToast(`Assigned "${task.title}" to ${key}`);
+        }
+
+        function removeTaskDate(taskId, key) {
             const task = state.tasks.find(t => t.id === taskId);
             if (!task) return;
-            const days = task.repeatDays || [];
-            task.repeatDays = days.includes(day) ? days.filter(d => d !== day) : [...days, day];
-            if (task.timeframe === 'weekly') task.weeklyDays = [...task.repeatDays];
+            task.dates = (task.dates || []).filter(k => k !== key);
             saveState();
             render();
         }
 
-        function editTaskDescription(taskId) {
-            const task = state.tasks.find(t => t.id === taskId);
-            if (!task) return;
-            const next = prompt(`Short description for "${task.title}":`, task.description || '');
-            if (next === null) return;
-            task.description = next.trim().slice(0, 200);
-            saveState();
-            render();
+        function renderTasksPage() {
+            const grid = document.getElementById('tasksGrid');
+            if (!grid) return;
+            if (!state.tasks.length) {
+                grid.innerHTML = '<p class="text-sm text-slate-500 col-span-full text-center py-10">No tasks yet. Use New Task to create one.</p>';
+                return;
+            }
+            const todayKey = dateKey(new Date());
+            grid.innerHTML = state.tasks.map(t => {
+                const streakInfo = getStreakBadgeInfo(t.streak);
+                const extra = [...(t.dates || [])].sort().map(k => `
+                    <span class="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded-md bg-brand-500/15 border border-brand-500/40 text-brand-300">${k}
+                        <button onclick="removeTaskDate('${t.id}', '${k}')" class="hover:text-red-400" title="Remove date"><i data-lucide="x" class="w-3 h-3"></i></button>
+                    </span>`).join('');
+                return `
+                    <div class="rounded-xl border border-slate-700/60 bg-slate-800/60 p-3 space-y-2 flex flex-col">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-2 h-2 flex-shrink-0 rounded-full ${CATEGORY_DOT[t.category] || 'bg-slate-400'}" title="${escapeHtml(t.category)}"></span>
+                                    <h3 class="text-sm font-semibold text-slate-100 break-words">${escapeHtml(t.title)}</h3>
+                                </div>
+                                <p class="text-xs mt-1 ${t.description ? 'text-slate-400' : 'text-slate-600 italic'} break-words">${t.description ? escapeHtml(t.description) : 'No description'}</p>
+                            </div>
+                            <div class="flex items-center gap-1 flex-shrink-0">
+                                <button onclick="openTaskModal('${t.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-700" title="Edit task"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                                <button onclick="deleteTask('${t.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-red-400 hover:bg-slate-700" title="Delete task"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <span class="text-[10px] px-2 py-0.5 rounded-md border border-slate-700 bg-slate-900 text-slate-300 flex items-center gap-1"><i data-lucide="repeat" class="w-3 h-3"></i>${escapeHtml(repeatSummary(t))}</span>
+                            ${t.timeWindow !== 'Anytime' ? `<span class="text-[10px] px-2 py-0.5 rounded-md border border-slate-700 bg-slate-900 text-slate-300">${t.timeWindow}</span>` : ''}
+                            <span class="flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-md border ${streakInfo.class}"><i data-lucide="${streakInfo.icon}" class="w-3 h-3"></i>${t.streak || 0} Streak</span>
+                        </div>
+                        <div class="pt-2 mt-auto border-t border-slate-700/50 space-y-1.5">
+                            <div class="flex items-center gap-2">
+                                <span class="text-[10px] text-slate-500 flex-shrink-0">Assign to day:</span>
+                                <input id="assignDate-${t.id}" type="date" value="${todayKey}" class="min-w-0 flex-1 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs text-slate-200 focus:outline-none focus:border-brand-500">
+                                <button onclick="assignTaskDate('${t.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-brand-600 hover:bg-brand-500 text-white transition">Add</button>
+                            </div>
+                            ${extra ? `<div class="flex flex-wrap gap-1">${extra}</div>` : ''}
+                        </div>
+                    </div>`;
+            }).join('');
         }
 
         function renderPlanner() {
@@ -1712,14 +1772,22 @@
                 const items = tasksOn(key);
                 const isSelected = key === planner.selected;
                 const isToday = key === todayKey;
-                const dots = items.slice(0, 4).map(t => `<span class="w-1.5 h-1.5 rounded-full ${CATEGORY_DOT[t.category] || 'bg-slate-400'}"></span>`).join('');
+                const doneCount = items.filter(t => isDoneOn(t, key)).length;
+                const remaining = [...new Set(items.filter(t => !isDoneOn(t, key)).map(t => t.category))]
+                    .map(c => CATEGORY_RGB[c] || '148,163,184');
+                let swirl = '';
+                if (remaining.length === 1) {
+                    swirl = `background:linear-gradient(rgba(${remaining[0]},.38),rgba(${remaining[0]},.38))`;
+                } else if (remaining.length > 1) {
+                    const stops = [...remaining, remaining[0]].map(c => `rgba(${c},.55)`).join(',');
+                    swirl = `background:conic-gradient(from 20deg,${stops})`;
+                }
+                const allDone = items.length > 0 && remaining.length === 0;
+                const border = isSelected ? 'border-brand-400 ring-1 ring-brand-400' : allDone ? 'border-emerald-500/60' : 'border-slate-700/60 hover:border-slate-500';
                 html += `
-                    <button data-day="${key}" onclick="plannerSelectDay('${key}')" onmouseenter="dayHoverEnter('${key}')" onmouseleave="dayHoverLeave()" oncontextmenu="plannerAddAt(event, '${key}')" class="min-h-[40px] rounded-xl border p-1.5 flex flex-col items-start justify-between text-left transition ${isSelected ? 'bg-brand-500/20 border-brand-500' : 'bg-slate-800/50 border-slate-700/60 hover:border-slate-500'} ${isToday ? 'ring-1 ring-amber-400/70' : ''}">
-                        <span class="text-xs font-bold ${isToday ? 'text-amber-300' : 'text-slate-200'}">${day}</span>
-                        <span class="flex items-center gap-1 flex-wrap">
-                            ${dots}
-                            ${items.length > 4 ? `<span class="text-[9px] text-slate-400">+${items.length - 4}</span>` : ''}
-                        </span>
+                    <button data-day="${key}" onclick="plannerSelectDay('${key}')" onmouseenter="dayHoverEnter('${key}')" onmouseleave="dayHoverLeave()" oncontextmenu="plannerAddAt(event, '${key}')" style="${swirl}" class="min-h-[40px] rounded-xl border p-1.5 flex flex-col items-start justify-between text-left transition ${swirl ? '' : 'bg-slate-800/50'} ${border} ${isToday ? 'outline outline-1 outline-amber-400/80' : ''}">
+                        <span class="text-xs font-bold ${isToday ? 'text-amber-300' : 'text-slate-100'}">${day}</span>
+                        ${items.length ? `<span class="text-[10px] font-semibold ${allDone ? 'text-emerald-300' : 'text-slate-200'}">${allDone ? '✓ ' : ''}${doneCount}/${items.length}</span>` : ''}
                     </button>`;
             }
             grid.innerHTML = html;
@@ -1747,41 +1815,35 @@
             document.getElementById('plannerDaySubtitle').textContent =
                 dayTasks.length ? `${dayTasks.length} task${dayTasks.length === 1 ? '' : 's'} planned` : 'Nothing planned';
 
+            const popKey = planner.popKey;
             document.getElementById('plannerDayTasks').innerHTML = dayTasks.length
-                ? dayTasks.map(t => `
-                    <div class="rounded-xl border border-slate-700/60 bg-slate-800/60 p-2.5 flex items-start gap-2.5 ${isToday && t.completed ? 'opacity-70' : ''}">
+                ? dayTasks.map(t => { const done = isDoneOn(t, popKey); return `
+                    <div class="rounded-xl border border-slate-700/60 bg-slate-800/60 p-2.5 flex items-start gap-2.5 ${done ? 'opacity-70' : ''}">
                         ${isToday
-                            ? `<button onclick="toggleTaskCompletion('${t.id}')" title="${t.completed ? 'Mark not done' : 'Mark done'}" class="check-anim mt-0.5 flex-shrink-0 w-6 h-6 rounded-lg border ${t.completed ? 'bg-emerald-500 border-emerald-400 text-slate-950' : 'border-slate-600 hover:border-brand-400 bg-slate-900/60 text-transparent'} flex items-center justify-center focus:outline-none"><i data-lucide="check" class="w-4 h-4 stroke-[3]"></i></button>`
-                            : `<span title="Tasks can only be checked off on the day itself" class="mt-0.5 flex-shrink-0 w-6 h-6 rounded-lg border border-slate-700 bg-slate-900/40 opacity-50"></span>`}
+                            ? `<button onclick="toggleTaskCompletion('${t.id}')" title="${done ? 'Mark not done' : 'Mark done'}" class="check-anim mt-0.5 flex-shrink-0 w-6 h-6 rounded-lg border ${done ? 'bg-emerald-500 border-emerald-400 text-slate-950' : 'border-slate-600 hover:border-brand-400 bg-slate-900/60 text-transparent'} flex items-center justify-center focus:outline-none"><i data-lucide="check" class="w-4 h-4 stroke-[3]"></i></button>`
+                            : done
+                                ? `<span title="Completed" class="mt-0.5 flex-shrink-0 w-6 h-6 rounded-lg border bg-emerald-500 border-emerald-400 text-slate-950 flex items-center justify-center"><i data-lucide="check" class="w-4 h-4 stroke-[3]"></i></span>`
+                                : `<span title="Tasks can only be checked off on the day itself" class="mt-0.5 flex-shrink-0 w-6 h-6 rounded-lg border border-slate-700 bg-slate-900/40 opacity-50"></span>`}
                         <div class="min-w-0 flex-1">
                             <div class="flex items-start justify-between gap-2">
-                                <h3 class="text-sm font-semibold ${isToday && t.completed ? 'line-through text-slate-400' : 'text-slate-100'} break-words">${escapeHtml(t.title)}</h3>
+                                <h3 class="text-sm font-semibold ${done ? 'line-through text-slate-400' : 'text-slate-100'} break-words">${escapeHtml(t.title)}</h3>
                                 <span class="w-2 h-2 mt-1.5 flex-shrink-0 rounded-full ${CATEGORY_DOT[t.category] || 'bg-slate-400'}" title="${escapeHtml(t.category)}"></span>
                             </div>
                             <p class="text-xs mt-1 ${t.description ? 'text-slate-400' : 'text-slate-600 italic'}">${t.description ? escapeHtml(t.description) : 'No description'}</p>
                         </div>
-                    </div>`).join('')
+                    </div>`; }).join('')
                 : '<p class="text-xs text-slate-500 text-center py-6 border border-dashed border-slate-800 rounded-xl">Nothing planned for this day.</p>';
 
             document.getElementById('plannerAssignList').innerHTML = state.tasks.length
                 ? state.tasks.map(t => {
                     const on = isScheduledOn(t, planner.popKey);
-                    const chips = WEEKDAYS.map(d => {
-                        const active = (t.repeatDays || []).includes(d);
-                        return `<button onclick="togglePlannerRepeat('${t.id}', '${d}')" class="px-1.5 py-1 rounded-md text-[10px] font-bold border transition ${active ? 'bg-emerald-500/20 border-emerald-500/60 text-emerald-300' : 'bg-slate-950 border-slate-800 text-slate-500 hover:text-slate-300'}">${d}</button>`;
-                    }).join('');
                     return `
-                        <div class="space-y-1.5 pb-3 border-b border-slate-800/60 last:border-0 last:pb-0">
-                            <div class="flex items-center justify-between gap-2">
-                                <span class="text-xs font-semibold text-slate-200 break-words min-w-0">${escapeHtml(t.title)}</span>
-                                <div class="flex items-center gap-1 flex-shrink-0">
-                                    <button onclick="editTaskDescription('${t.id}')" class="p-1 rounded-md text-slate-500 hover:text-white hover:bg-slate-800" title="Edit description"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
-                                    <button onclick="togglePlannerDate('${t.id}')" class="px-2 py-1 rounded-md text-[10px] font-bold border transition ${on ? 'bg-brand-500/20 border-brand-500/60 text-brand-300' : 'bg-slate-950 border-slate-700 text-slate-400 hover:text-white'}">${on ? 'On this day' : 'Add to day'}</button>
-                                </div>
+                        <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-800/60 last:border-0 last:pb-0">
+                            <div class="min-w-0">
+                                <span class="text-xs font-semibold text-slate-200 break-words">${escapeHtml(t.title)}</span>
+                                <span class="block text-[10px] text-slate-500">${escapeHtml(repeatSummary(t))}</span>
                             </div>
-                            <div class="flex items-center gap-1 flex-wrap">
-                                <span class="text-[10px] text-slate-500 mr-1">Repeat:</span>${chips}
-                            </div>
+                            <button onclick="togglePlannerDate('${t.id}')" class="flex-shrink-0 px-2 py-1 rounded-md text-[10px] font-bold border transition ${on ? 'bg-brand-500/20 border-brand-500/60 text-brand-300' : 'bg-slate-950 border-slate-700 text-slate-400 hover:text-white'}">${on ? 'On this day' : 'Add to day'}</button>
                         </div>`;
                 }).join('')
                 : '<p class="text-xs text-slate-500">No tasks yet. Use New Task to create one.</p>';
@@ -1898,9 +1960,9 @@
             });
 
             document.getElementById('exportCsvBtn').addEventListener('click', () => {
-                let csv = 'ID,Title,Timeframe,TimeWindow,Category,Completed,Streak,TotalCompletions\n';
+                let csv = 'ID,Title,Repeat,TimeWindow,Category,DoneToday,Streak,TotalCompletions\n';
                 state.tasks.forEach(t => {
-                    csv += `"${t.id}","${t.title}","${t.timeframe}","${t.timeWindow}","${t.category}",${t.completed},${t.streak},${t.totalCompletions}\n`;
+                    csv += `"${t.id}","${t.title}","${repeatSummary(t)}","${t.timeWindow}","${t.category}",${isDoneOn(t, dateKey(new Date()))},${t.streak},${t.totalCompletions}\n`;
                 });
                 const dlAnchor = document.createElement('a');
                 dlAnchor.setAttribute("href", 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv));
@@ -1921,7 +1983,11 @@
                     try {
                         const imported = JSON.parse(event.target.result);
                         if (imported.tasks && Array.isArray(imported.tasks)) {
-                            state = { ...state, ...imported };
+                            state = { ...state, ...imported, tasks: imported.tasks.map(normalizeTask) };
+                            state.currentView = state.currentView === 'tasks' ? 'tasks' : 'planner';
+                            state.listMode = state.listMode === 'done' ? 'done' : 'todo';
+                            state.lastCheckDate = state.lastCheckDate || dateKey(new Date());
+                            delete state.lastCheckPeriods;
                             saveState();
                             render();
                             showToast("Backup restored successfully!");
@@ -1941,24 +2007,87 @@
             const closeBtn = document.getElementById('closeModalBtn');
             const cancelBtn = document.getElementById('cancelModalBtn');
             const timeframeSelect = document.getElementById('taskTimeframe');
-            const timeWindowGroup = document.getElementById('timeWindowSelectorGroup');
+            const onceGroup = document.getElementById('onceDateGroup');
+            const monthGroup = document.getElementById('monthDaysSelectorGroup');
+            const yearGroup = document.getElementById('yearDaysSelectorGroup');
             const weeklyDaysGroup = document.getElementById('weeklyDaysSelectorGroup');
+            const monthGrid = document.getElementById('monthDaysGrid');
+            const yearChips = document.getElementById('yearDaysChips');
+            const formEl = document.getElementById('addTaskForm');
+            let editingId = null;
+            let yearDays = [];
 
-            function updateModalTimeframeGroups() {
-                if (timeframeSelect.value === 'daily') {
-                    timeWindowGroup.classList.remove('hidden');
-                    weeklyDaysGroup.classList.add('hidden');
-                } else if (timeframeSelect.value === 'weekly') {
-                    timeWindowGroup.classList.add('hidden');
-                    weeklyDaysGroup.classList.remove('hidden');
-                } else {
-                    timeWindowGroup.classList.add('hidden');
-                    weeklyDaysGroup.classList.add('hidden');
-                }
+            monthGrid.innerHTML = Array.from({ length: 31 }, (_, i) => `
+                <label class="cursor-pointer">
+                    <input type="checkbox" name="monthDays" value="${i + 1}" class="peer sr-only">
+                    <div class="text-center py-1.5 text-[11px] rounded-lg border border-slate-800 bg-slate-950 text-slate-400 peer-checked:bg-emerald-500/20 peer-checked:border-emerald-500/60 peer-checked:text-emerald-300 font-bold transition">${i + 1}</div>
+                </label>`).join('');
+
+            function renderYearChips() {
+                const mon = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+                yearChips.innerHTML = yearDays.length
+                    ? yearDays.map(k => {
+                        const [m, d] = k.split('-').map(Number);
+                        return `<span class="inline-flex items-center gap-1 text-[11px] px-2 py-1 rounded-md bg-emerald-500/15 border border-emerald-500/40 text-emerald-300">${mon[m - 1]} ${d}<button type="button" data-year-remove="${k}" class="hover:text-red-400">&times;</button></span>`;
+                    }).join('')
+                    : '<span class="text-[10px] text-slate-500">Add at least one date.</span>';
             }
 
-            function openModal() {
-                timeframeSelect.value = state.currentView;
+            yearChips.addEventListener('click', (e) => {
+                const key = e.target.getAttribute('data-year-remove');
+                if (key) {
+                    yearDays = yearDays.filter(k => k !== key);
+                    renderYearChips();
+                }
+            });
+
+            document.getElementById('addYearDateBtn').addEventListener('click', () => {
+                const month = document.getElementById('yearMonthSelect').value;
+                const day = parseInt(document.getElementById('yearDayInput').value, 10);
+                const maxDay = new Date(2024, parseInt(month, 10), 0).getDate();
+                if (!day || day < 1 || day > maxDay) {
+                    showToast(`Pick a valid day (1-${maxDay}) for that month.`);
+                    return;
+                }
+                const key = `${month}-${String(day).padStart(2, '0')}`;
+                if (!yearDays.includes(key)) yearDays.push(key);
+                yearDays.sort();
+                renderYearChips();
+            });
+
+            function updateModalTimeframeGroups() {
+                const mode = timeframeSelect.value;
+                onceGroup.classList.toggle('hidden', mode !== 'once');
+                weeklyDaysGroup.classList.toggle('hidden', mode !== 'weekly');
+                monthGroup.classList.toggle('hidden', mode !== 'monthly');
+                yearGroup.classList.toggle('hidden', mode !== 'yearly');
+            }
+
+            function setChecked(name, values) {
+                document.querySelectorAll(`input[name="${name}"]`).forEach(el => {
+                    el.checked = values.includes(el.value);
+                });
+            }
+
+            function openModal(taskId) {
+                const task = typeof taskId === 'string' ? state.tasks.find(t => t.id === taskId) : null;
+                editingId = task ? task.id : null;
+                formEl.reset();
+
+                document.getElementById('modalTitle').textContent = task ? 'Edit Task' : 'Create New Task';
+                document.getElementById('modalSubmitBtn').textContent = task ? 'Save Changes' : 'Add Task';
+                document.getElementById('taskTitle').value = task ? task.title : '';
+                document.getElementById('taskDescription').value = task ? task.description : '';
+                timeframeSelect.value = task ? task.repeat : 'daily';
+                document.getElementById('taskOnceDate').value = task
+                    ? ((task.dates || [])[0] || '')
+                    : (planner.selected || dateKey(new Date()));
+                setChecked('weeklyDays', task ? task.repeatDays : []);
+                setChecked('monthDays', task ? task.monthDays.map(String) : []);
+                setChecked('timeWindow', [task ? task.timeWindow : 'Anytime']);
+                setChecked('category', [task ? task.category : 'Health']);
+                yearDays = task ? [...task.yearDays] : [];
+                renderYearChips();
                 updateModalTimeframeGroups();
 
                 modal.classList.remove('hidden');
@@ -1968,42 +2097,52 @@
                     document.getElementById('taskTitle').focus();
                 }, 10);
             }
+            window.openTaskModal = openModal;
 
             function closeModal() {
                 modal.classList.add('opacity-0');
                 modalCard.classList.add('scale-95');
-                setTimeout(() => {
-                    modal.classList.add('hidden');
-                    document.getElementById('addTaskForm').reset();
-                }, 200);
+                setTimeout(() => modal.classList.add('hidden'), 200);
             }
 
             timeframeSelect.addEventListener('change', updateModalTimeframeGroups);
 
-            openBtn.addEventListener('click', openModal);
+            openBtn.addEventListener('click', () => openModal());
             closeBtn.addEventListener('click', closeModal);
             cancelBtn.addEventListener('click', closeModal);
 
-            document.getElementById('addTaskForm').addEventListener('submit', (e) => {
+            formEl.addEventListener('submit', (e) => {
                 e.preventDefault();
-                const title = document.getElementById('taskTitle').value;
-                const timeframe = timeframeSelect.value;
-                const windowEl = document.querySelector('input[name="timeWindow"]:checked');
-                const categoryEl = document.querySelector('input[name="category"]:checked');
-                const weeklyDaysEls = document.querySelectorAll('input[name="weeklyDays"]:checked');
-                const weeklyDays = Array.from(weeklyDaysEls).map(el => el.value);
+                const title = document.getElementById('taskTitle').value.trim();
+                if (!title) return;
+                const repeat = timeframeSelect.value;
+                const checked = name => Array.from(document.querySelectorAll(`input[name="${name}"]:checked`)).map(el => el.value);
+                const repeatDays = checked('weeklyDays');
+                const monthDays = checked('monthDays').map(Number);
+                const onceDate = document.getElementById('taskOnceDate').value;
 
-                if (title) {
-                    addNewTask(
-                        title, 
-                        timeframe, 
-                        windowEl ? windowEl.value : 'Anytime', 
-                        categoryEl ? categoryEl.value : 'Personal',
-                        weeklyDays,
-                        document.getElementById('taskDescription').value
-                    );
-                    closeModal();
-                }
+                if (repeat === 'weekly' && !repeatDays.length) return showToast('Pick at least one weekday.');
+                if (repeat === 'monthly' && !monthDays.length) return showToast('Pick at least one day of the month.');
+                if (repeat === 'yearly' && !yearDays.length) return showToast('Add at least one date of the year.');
+                if (repeat === 'once' && !onceDate) return showToast('Pick a date for this one-time task.');
+
+                const existing = editingId ? state.tasks.find(t => t.id === editingId) : null;
+                // Manual date assignments survive edits; a one-time task's date is its only assignment
+                let dates = existing ? existing.dates : [];
+                if (repeat === 'once') dates = [onceDate];
+
+                saveTaskConfig({
+                    title,
+                    description: document.getElementById('taskDescription').value.trim().slice(0, 200),
+                    repeat,
+                    repeatDays: repeat === 'weekly' ? repeatDays : [],
+                    monthDays: repeat === 'monthly' ? monthDays : [],
+                    yearDays: repeat === 'yearly' ? [...yearDays] : [],
+                    dates,
+                    timeWindow: checked('timeWindow')[0] || 'Anytime',
+                    category: checked('category')[0] || 'Personal'
+                }, editingId);
+                closeModal();
             });
 
             // Streak Legend Modal
